@@ -6,7 +6,7 @@
 - 排版引擎：LaTeX（`xelatex`，本机已安装 TeX Live 2026）
 - 竞赛类型：MCM（2025 MCM Problem C: Models for Olympic Medal Tables）
 - 论文语言：英文主论文（所有图表、格式、排版与最终修改均以英文版为目标，MCM 强制要求）+ 中文同步翻译版（仅作简单翻译，直接复用英文版图表，同样使用 `.tex` 编写）
-- 子问题数量：初步拆解为 5 个核心建模模块（最终章节数量与结构由 `2analysis-modeling` 阶段固化）
+- 子问题数量：已固化为 3 个顶层子问题（子问题一含 1A/1B/1C 三项耦合子任务，共 5 大建模模块，详见 `reports/ANALYSIS_MODELING_REPORT.md`）
 
 workflow:
    step      skills
