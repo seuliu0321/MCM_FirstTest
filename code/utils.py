@@ -23,6 +23,8 @@ PALETTE = {
     "light_blue": "#7FA6C9",
     "light_gray": "#D9DFE3",
     "dark_text": "#1F2933",
+    "plum": "#6D597A",
+    "soft_bg": "#F7F9FB",
 }
 
 SPECIAL_NOCS = {"AIN", "EOR", "ROC", "EUN", "IOA", "MIX", "ANZ", "BOH", "ZZX"}
@@ -37,12 +39,13 @@ def apply_mcm_style() -> None:
     plt.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+        "mathtext.fontset": "dejavusans",
         "axes.edgecolor": "#333333",
         "axes.linewidth": 0.9,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.grid": True,
-        "grid.alpha": 0.28,
+        "grid.alpha": 0.25,
         "grid.linestyle": "--",
         "grid.color": "#9AA5B1",
         "axes.labelsize": 10.5,

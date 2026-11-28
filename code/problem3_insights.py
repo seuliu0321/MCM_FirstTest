@@ -149,10 +149,12 @@ def plot_fig9_strategic_insights(
     top35: pd.DataFrame, hhi_med: float, vuln_med: float,
     global_fem: pd.DataFrame, fem_sub: pd.DataFrame, rho_fme: float, p_fme: float
 ) -> None:
-    apply_mcm_style()
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 5.1))
+    from mpl_toolkits.axes_grid1.inset_locator import mark_inset
 
-    # (a) HHI vs Program Volatility Vulnerability Matrix
+    apply_mcm_style()
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 5.4))
+
+    # (a) HHI vs Program Volatility Vulnerability Matrix + Zoom-in Inset for dense lower-left
     ax = axes[0]
     q_colors = {
         "Diversified & Resilient": PALETTE["teal"],
@@ -160,21 +162,85 @@ def plot_fig9_strategic_insights(
         "Specialized & Stable": PALETTE["amber"],
         "Broad & Program-Exposed": PALETTE["navy"],
     }
+    ax.set_xlim(0.02, 1.07)
+    ax.set_ylim(0.0, 0.345)
+    # Soft pastel quadrant shading
+    ax.axvspan(0.02, hhi_med, ymin=0, ymax=vuln_med / 0.345, color="#F0F9F7", alpha=0.45, zorder=0)
+    ax.axvspan(hhi_med, 1.07, ymin=vuln_med / 0.345, ymax=1.0, color="#FDF3F1", alpha=0.35, zorder=0)
+
     for q, grp in top35.groupby("Quadrant"):
         ax.scatter(
             grp["HHI"], grp["Vulnerability"],
-            s=grp["medals_12_24"] * 1.15 + 25, color=q_colors[q], alpha=0.82,
-            edgecolors="#333333", linewidth=0.7, label=q
+            s=grp["medals_12_24"] * 1.10 + 26, color=q_colors[q], alpha=0.84,
+            edgecolors="#333333", linewidth=0.7, label=q, zorder=3
         )
-    ax.axvline(hhi_med, color="#555555", linestyle="--", linewidth=1.1)
-    ax.axhline(vuln_med, color="#555555", linestyle="--", linewidth=1.1)
-    annot_nocs = {"USA", "CHN", "GBR", "FRA", "KEN", "JAM", "KOR", "JPN", "NED", "AUS", "CUB"}
-    for _, r in top35[top35["NOC"].isin(annot_nocs)].iterrows():
-        dy = 7 if r["NOC"] == "JAM" else (-10 if r["NOC"] == "KEN" else 3)
-        ax.annotate(r["NOC"], (r["HHI"], r["Vulnerability"]), xytext=(4, dy), textcoords="offset points", fontsize=8.0, fontweight="bold")
+    ax.axvline(hhi_med, color="#555555", linestyle="--", linewidth=1.1, zorder=2)
+    ax.axhline(vuln_med, color="#555555", linestyle="--", linewidth=1.1, zorder=2)
+
+    # Outer sparse NOCs labeled cleanly on main panel
+    outer_offsets = {
+        "JPN": (8, 4),
+        "CUB": (8, -6),
+        "KEN": (-22, -10),
+        "JAM": (-26, 10),
+    }
+    for _, r in top35[top35["NOC"].isin(outer_offsets.keys())].iterrows():
+        dx, dy = outer_offsets[r["NOC"]]
+        ax.annotate(
+            r["NOC"], (r["HHI"], r["Vulnerability"]),
+            xytext=(dx, dy), textcoords="offset points",
+            fontsize=8.3, fontweight="bold", color=PALETTE["dark_text"],
+            arrowprops=dict(arrowstyle="-", color="#7F8C8D", lw=0.7), zorder=5
+        )
+
+    ax.text(0.98, 0.11, "Specialized & Stable", transform=ax.transAxes, ha="right", fontsize=7.6,
+            color="#9C6B08", fontweight="bold", style="italic")
+    ax.text(0.04, 0.94, "Broad &\nExposed", transform=ax.transAxes, ha="left", va="top", fontsize=7.6,
+            color=PALETTE["navy"], fontweight="bold", style="italic")
+
+    # Zoom-in Inset placed in completely empty right-middle space
+    axins = ax.inset_axes([0.36, 0.22, 0.60, 0.48])
+    sub_in = top35[(top35["HHI"] <= 0.26) & (top35["Vulnerability"] <= 0.145)].copy()
+    for q, grp in sub_in.groupby("Quadrant"):
+        axins.scatter(
+            grp["HHI"], grp["Vulnerability"],
+            s=grp["medals_12_24"] * 0.95 + 24, color=q_colors[q], alpha=0.88,
+            edgecolors="#333333", linewidth=0.7, zorder=3
+        )
+    axins.axvline(hhi_med, color="#555555", linestyle="--", linewidth=1.0, zorder=2)
+    axins.axhline(vuln_med, color="#555555", linestyle="--", linewidth=1.0, zorder=2)
+
+    dense_offsets = {
+        "USA": (10, 8),
+        "CHN": (-20, 12),
+        "GBR": (-24, -10),
+        "FRA": (9, 13),
+        "AUS": (10, -10),
+        "KOR": (10, -8),
+        "NED": (-20, -12),
+        "GER": (10, 6),
+        "ITA": (-19, -13),
+    }
+    for _, r in sub_in[sub_in["NOC"].isin(dense_offsets.keys())].iterrows():
+        dx, dy = dense_offsets[r["NOC"]]
+        axins.annotate(
+            r["NOC"], (r["HHI"], r["Vulnerability"]),
+            xytext=(dx, dy), textcoords="offset points",
+            fontsize=7.3, fontweight="bold", color=PALETTE["dark_text"],
+            arrowprops=dict(arrowstyle="-", color="#64748B", lw=0.65), zorder=5
+        )
+    axins.set_xlim(0.055, 0.235)
+    axins.set_ylim(0.028, 0.138)
+    axins.set_xticks([0.08, 0.12, 0.16, 0.20])
+    axins.set_yticks([0.04, 0.08, 0.12])
+    axins.tick_params(labelsize=7.3)
+    axins.set_title("Zoom: Diversified Core Cluster", fontsize=7.9, fontweight="bold", pad=3)
+    axins.set_facecolor("#FAFBFD")
+    mark_inset(ax, axins, loc1=2, loc2=3, fc="none", ec="#64748B", lw=0.85, ls="--")
+
     ax.set_xlabel("Sport Concentration Index (HHI)")
     ax.set_ylabel("Program-Change Vulnerability Index ($V_c$)")
-    ax.legend(loc="upper right", fontsize=7.8)
+    ax.legend(loc="upper right", fontsize=7.7, framealpha=0.95)
     ax.text(-0.12, 1.04, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
 
     # (b) Global Female Participation & Female Medal Share vs Growth
@@ -182,20 +248,39 @@ def plot_fig9_strategic_insights(
     sc = ax2.scatter(
         fem_sub["female_medal_share"] * 100.0, fem_sub["Growth_24_vs_12"],
         c=fem_sub["FME"], cmap="viridis", s=fem_sub["total_med"] * 0.9 + 25,
-        edgecolors="#333333", linewidth=0.6, alpha=0.88, vmin=0.5, vmax=2.0
+        edgecolors="#333333", linewidth=0.6, alpha=0.88, vmin=0.5, vmax=2.0, zorder=3
     )
     cbar = fig.colorbar(sc, ax=ax2, fraction=0.032, pad=0.02)
     cbar.set_label("Female Medal Efficiency (FME)", fontsize=8.8)
     z = np.polyfit(fem_sub["female_medal_share"] * 100.0, fem_sub["Growth_24_vs_12"], 1)
     xs = np.linspace(fem_sub["female_medal_share"].min() * 100.0, fem_sub["female_medal_share"].max() * 100.0, 50)
-    ax2.plot(xs, np.polyval(z, xs), color=PALETTE["crimson"], linestyle="--", linewidth=1.7)
+    ax2.plot(xs, np.polyval(z, xs), color=PALETTE["crimson"], linestyle="--", linewidth=1.7, zorder=2)
     ax2.axhline(0, color="#555555", linestyle=":", linewidth=1.0)
-    for _, r in fem_sub[fem_sub["NOC"].isin(["USA", "CHN", "FRA", "AUS", "NED", "JPN", "GBR", "CAN"])].iterrows():
-        ax2.annotate(r["NOC"], (r["female_medal_share"] * 100.0, r["Growth_24_vs_12"]), xytext=(4, 3), textcoords="offset points", fontsize=8.0, fontweight="bold")
-    ax2.text(0.03, 0.05, f"Spearman r = {rho_fme:.3f} (p = {p_fme:.3f})\nGlobal Female Entries: 29.4% (1988) → 49.1% (2024)",
-             transform=ax2.transAxes, fontsize=8.2, bbox=dict(boxstyle="round,pad=0.3", facecolor="#F5F7FA", edgecolor="#CBD2D9", alpha=0.95))
+
+    fem_offsets = {
+        "FRA": (10, -4),
+        "USA": (10, 4),
+        "AUS": (10, -8),
+        "NED": (10, 4),
+        "CAN": (9, 5),
+        "JPN": (10, 5),
+        "GBR": (-26, -12),
+        "CHN": (9, -8),
+    }
+    for _, r in fem_sub[fem_sub["NOC"].isin(fem_offsets.keys())].iterrows():
+        dx, dy = fem_offsets[r["NOC"]]
+        ax2.annotate(
+            r["NOC"], (r["female_medal_share"] * 100.0, r["Growth_24_vs_12"]),
+            xytext=(dx, dy), textcoords="offset points",
+            fontsize=8.0, fontweight="bold", color=PALETTE["dark_text"],
+            arrowprops=dict(arrowstyle="-", color="#7F8C8D", lw=0.65), zorder=5
+        )
+    ax2.text(0.03, 0.04, f"Spearman r = {rho_fme:.3f} (p = {p_fme:.3f})\nGlobal Female Entries: 29.4% (1988) → 49.1% (2024)",
+             transform=ax2.transAxes, fontsize=8.1, bbox=dict(boxstyle="round,pad=0.3", facecolor="#F5F7FA", edgecolor="#CBD2D9", alpha=0.95))
     ax2.set_xlabel("Female Share of Total Medals, 2012–2024 (%)")
     ax2.set_ylabel("Total Medal Change (Paris 2024 vs. London 2012)")
+    ax2.set_xlim(-2, 92)
+    ax2.set_ylim(-13, 33)
     ax2.text(-0.12, 1.04, "(b)", transform=ax2.transAxes, fontsize=11.5, fontweight="bold")
 
     fig.tight_layout()

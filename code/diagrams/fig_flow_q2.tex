@@ -1,0 +1,107 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+\setmainfont{Arial}
+\setsansfont{Arial}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{amber}{HTML}{D99216}
+\definecolor{crimson}{HTML}{C84B31}
+\definecolor{slate}{HTML}{5C6B73}
+\definecolor{darktext}{HTML}{1F2933}
+\definecolor{softblue}{HTML}{EAF2F8}
+\definecolor{softteal}{HTML}{E8F6F3}
+\definecolor{softamber}{HTML}{FEF5E7}
+\definecolor{softred}{HTML}{FDF0ED}
+\definecolor{panelbg}{HTML}{F7F9FB}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    >=Stealth,
+    arrow/.style={->, thick, color=navy, rounded corners=3pt},
+    box/.style={rectangle, rounded corners=5pt, line width=0.95pt, align=center, inner sep=6pt, text=darktext},
+]
+
+% Stage 1: De-Confounding & Breakpoint Scan
+\node[box, draw=navy, fill=softblue, text width=4.4cm] (deconf) {
+    \textbf{\color{navy}\faFilter\quad Stage 1A: De-Confounding} \\[3pt]
+    {\scriptsize Baseline Log-Medal Model (1972--2024)\\
+    Controls: $\log E^{\text{prog}}_{s,t},\ H_{c,t},\ \log(1+A_{c,s,t})$\\
+    \textbf{National Surge Filter:} $\log(1 + T_{c,t}^{\text{other}})$\\[2pt]
+    $\Longrightarrow\ r_{c,s,t} = M_{c,s,t} - \hat{M}^{\text{base}}_{c,s,t}$}
+};
+
+\node[box, draw=navy, fill=white, text width=4.6cm, right=0.55cm of deconf] (welch) {
+    \textbf{\color{navy}\faSearch\quad Stage 1B: Welch Step-Jump Scan} \\[2pt]
+    {\scriptsize Scan non-host $t_0 \in [1984,2020]$:\\
+    $Z_{c,s,t_0} > 2.0\ \land\ \Delta M \ge 1.5\ (\text{or } 0\to +)$\\[4pt]}
+    % Mini embedded TikZ step-jump schematic
+    \begin{tikzpicture}[scale=0.55]
+        \draw[->, gray] (0,0) -- (6.2,0) node[right, font=\tiny] {$t$};
+        \draw[->, gray] (0,0) -- (0,2.2) node[above, font=\tiny] {$r_{c,s,t}$};
+        \fill[softteal] (3.1,0) rectangle (6.0,2.0);
+        \draw[crimson, dashed, thick] (3.1,0) -- (3.1,2.05) node[above, font=\tiny\bfseries] {$t_0$};
+        \draw[navy, thick] (0.2,0.45) -- (1.1,0.3) -- (2.0,0.55) -- (2.9,0.42);
+        \draw[teal, very thick] (3.2,1.55) -- (4.1,1.75) -- (5.0,1.6) -- (5.8,1.85);
+        \draw[slate, dotted, thick] (0.2,0.43) -- (3.0,0.43);
+        \draw[teal, dotted, thick] (3.1,1.69) -- (5.9,1.69);
+        \draw[<->, crimson, thick] (3.45,0.45) -- (3.45,1.66) node[midway, right, font=\tiny\bfseries] {$Z>2.0$};
+    \end{tikzpicture}\\[-2pt]
+    {\scriptsize \textbf{196} Non-Host Structural Breakpoints}
+};
+
+% Stage 2: Dual Causal Validation
+\node[box, draw=teal, fill=softteal, text width=4.4cm, below=0.85cm of deconf] (scm) {
+    \textbf{\color{teal}\faBalanceScale\quad Stage 2A: Ground-Truth SCM} \\[3pt]
+    {\scriptsize Simplex Donor Weights $\mathbf{v}^*$ (SLSQP)\\
+    $\bullet$ Károlyi: ROU ($+6.81$), USA ($+4.61,\ p=.053$)\\
+    $\bullet$ Lang Ping: USA ($+0.88$), CHN ($+0.10$)\\
+    + In-Space Placebo Permutations}
+};
+
+\node[box, draw=teal, fill=softteal, text width=4.6cm, right=0.55cm of scm] (did) {
+    \textbf{\color{teal}\faChartBar\quad Stage 2B: Staggered DID} \\[3pt]
+    {\scriptsize Country--Sport ($\eta_{c,s}$) \& Year ($\nu_t$) FE\\
+    $\bullet$ Total ATT: $\mathbf{+1.926}$ ($p = 1.1\times 10^{-69}$)\\
+    $\bullet$ Gold ATT: $\mathbf{+0.676}$ ($p = 7.0\times 10^{-26}$)\\
+    + 200 Random-Shift Placebos ($p=0.000$)}
+};
+
+% Stage 3: CIOS Allocation (Right Column)
+\node[box, draw=amber, fill=softamber, text width=4.2cm, right=0.65cm of welch.north east, anchor=north west] (cios) {
+    \textbf{\color{amber!90!black}\faSlidersH\quad Stage 3: CIOS Scoring} \\[3pt]
+    {\scriptsize Filter: $\bar{A}_{c,s}\ge 4,\ \text{Headroom}\ge 0.45$\\[3pt]
+    $\text{CIOS} = 0.30\tilde{E} + 0.30\tilde{A}$\\
+    $\phantom{\text{CIOS} = } + 0.25\text{HR} + 0.15\text{Gap}^{\text{conv}}$}
+};
+
+\node[box, draw=navy, fill=navy, text=white, text width=4.2cm, below=0.62cm of cios] (rec) {
+    \textbf{\faBullseye\quad 3-Country Targets} \\[3pt]
+    {\scriptsize
+    \textbf{USA (Host):} Rowing ($+1.42$), Judo ($+1.58$)\\
+    \textbf{BRA (Contender):} Athletics ($+1.79$), Aquatics\\
+    \textbf{IND (Emerging):} Athletics ($+1.84$), Shooting
+    }
+};
+
+\begin{scope}[on background layer]
+    \node[rectangle, rounded corners=7pt, draw=teal!65, dashed, line width=0.9pt, fill=panelbg,
+          inner sep=8pt, fit=(scm)(did),
+          label={[fill=white, text=teal, font=\sffamily\scriptsize\bfseries, anchor=west]north west:\;Dual Quasi-Experimental Validation}] (vwrap) {};
+\end{scope}
+
+% Arrows
+\draw[arrow] (deconf) -- (welch);
+\draw[arrow] (welch.south) -- ++(0,-0.32) -| (scm.north);
+\draw[arrow] (welch.south) -- ++(0,-0.32) -| (did.north);
+\draw[arrow, color=amber!90!black] (did.east) -| ([xshift=-0.35cm]cios.west) -- (cios.west);
+\draw[arrow, color=amber!90!black] (cios) -- (rec);
+
+\end{tikzpicture}
+\end{document}

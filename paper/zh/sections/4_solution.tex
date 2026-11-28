@@ -31,8 +31,8 @@
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{../../../figures/fig1_backtest_performance.pdf}
-  \caption{2024 样本外预测校准（a）与各模型 RMSE 对比（b）}
+  \includegraphics[width=0.94\textwidth]{../../../figures/fig1_backtest_performance.pdf}
+  \caption{2024 样本外预测校准及 0--36 牌局部放大（a）与各模型 RMSE 降幅对比（b）}
   \label{fig:zh_fig1}
 \end{figure}
 
@@ -42,7 +42,7 @@
   \centering
   \caption{2028 年洛杉矶奥运会 Top 10 预测榜单及 95\% 预测区间}
   \label{tab:zh_proj2028}
-  \small
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{clcccccc}
     \toprule
     \textbf{排名} & \textbf{代表团} & \textbf{2024 金} & \textbf{2028 金} & \textbf{金牌 95\% 区间} & \textbf{2024 总} & \textbf{2028 总} & \textbf{总牌 95\% 区间} \\
@@ -58,7 +58,7 @@
     9 & NED & 15 & 10.25 & [3.62, 18.16] & 34 & 33.45 & [21.10, 49.79] \\
     10 & KOR & 13 & 9.17 & [2.90, 17.51] & 32 & 25.55 & [14.75, 41.92] \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
 \begin{figure}[H]
@@ -197,9 +197,18 @@
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{../../../figures/fig8_coach_effect_and_recommendations.pdf}
-  \caption{DID 安慰剂分布（a）与三国推荐项目预期奖牌增量（b）}
+  \includegraphics[width=0.95\textwidth]{../../../figures/fig8_coach_effect_and_recommendations.pdf}
+  \caption{DID 安慰剂分布检验（a）与三国推荐项目金/银铜牌预期增量分解（b）}
   \label{fig:zh_fig8}
+\end{figure}
+
+为进一步揭示各国推荐项目的内部驱动结构，图~\ref{fig:zh_fig8b} 通过多级桑基流图与四维雷达轮廓拆解了 CIOS 权重传导路径：美国在赛艇与柔道上的高优先级主要源于充裕的未饱和空间（Headroom）与转化效率差距，而巴西与印度则在田径项目上呈现出设项池规模、参赛人数基础与提效空间的多维协同优势。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../../../figures/fig8b_cios_sankey_radar.pdf}
+  \caption{CIOS 四维驱动流向多级桑基图（a）与美、巴、印三国四维机会雷达图（b）}
+  \label{fig:zh_fig8b}
 \end{figure}
 
 \subsection{问题三：原创战略洞见与奥委会决策启示}
@@ -207,7 +216,7 @@
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.94\textwidth]{../../../figures/fig9_strategic_insights_matrix.pdf}
-  \caption{项目集中度--脆弱度四象限（a）与女性夺牌效率增长关系（b）}
+  \includegraphics[width=0.95\textwidth]{../../../figures/fig9_strategic_insights_matrix.pdf}
+  \caption{项目集中度--脆弱度四象限及核心集群放大（a）与女性夺牌效率增长关系（b）}
   \label{fig:zh_fig9}
 \end{figure}

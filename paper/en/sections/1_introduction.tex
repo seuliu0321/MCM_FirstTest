@@ -17,11 +17,20 @@ As emphasized in the problem statement, resolving International Olympic Committe
   \item \textbf{Programme Missingness, Conservation, and Cross-Table Reconciliation}: Although the documentation mentions 2028/2032 columns, the actual programme dataset terminates at 2024 (\texttt{329} total events). In Paris 2024, official sovereign medal rows sum to 328 Gold medals, and Individual Neutral Athletes (\texttt{AIN}) won 1 Gold in men's trampoline, yielding exact conservation ($328 + 1 = 329$). Moreover, cross-checking the medal table against athlete logs uncovers Samoa (\texttt{SAM}) holding a reallocated 2008 Silver in the official medal table despite un-updated athlete logs; merging both sources leaves exactly 65 active sovereign zero-medal nations in 2024 (excluding non-sovereign \texttt{AIN} and \texttt{EOR}).
 \end{itemize}
 
-Furthermore, in the athlete dataset (\texttt{252,565} rows), we remove the unofficial 1906 Games (\texttt{1,733} rows), split five comma-concatenated 2024 multi-sport entries by \texttt{Event} keywords, harmonize historical discipline renamings (e.g., \texttt{Artistic Swimming} with \texttt{Synchronized Swimming}, \texttt{Cycling Road/Track/BMX} into \texttt{Cycling}) into a unified \texttt{Canonical\_Sport} key aligned with the official programme table, and deduplicate team medals by \texttt{(Year, NOC, Canonical\_Sport, Event, Medal)}. Figure~\ref{fig:roadmap} summarizes the end-to-end modeling architecture linking data engineering to all three problems.
+Furthermore, in the athlete dataset (\texttt{252,565} rows), we remove the unofficial 1906 Games (\texttt{1,733} rows), split five comma-concatenated 2024 multi-sport entries by \texttt{Event} keywords, harmonize historical discipline renamings (e.g., \texttt{Artistic Swimming} with \texttt{Synchronized Swimming}, \texttt{Cycling Road/Track/BMX} into \texttt{Cycling}) into a unified \texttt{Canonical\_Sport} key aligned with the official programme table, and deduplicate team medals by \texttt{(Year, NOC, Canonical\_Sport, Event, Medal)}. Figure~\ref{fig:eda_hook} visualizes the resulting structural motivation: official events expanded from 43 in 1896 to 329 in 2024 with stable post-1988 participation (a), while among the 65 remaining zero-medal nations, breakthrough odds concentrate sharply among multi-sport delegations competing in $\ge 5$ disciplines (b).
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{../../../figures/fig_roadmap.pdf}
-  \caption{Overall modeling roadmap from official IOC data to NOC strategy.}
+  \includegraphics[width=0.96\textwidth]{../../../figures/fig0_olympic_eda_hook.pdf}
+  \caption{Historical Olympic expansion and post-1988 stationarity window (a); 2024 delegation footprint and breakthrough probability across the 65 zero-medal sovereign NOCs (b).}
+  \label{fig:eda_hook}
+\end{figure}
+
+Figure~\ref{fig:roadmap} summarizes the end-to-end modeling architecture linking data engineering to all three problems.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../../../figures/fig_roadmap.pdf}
+  \caption{Overall modeling roadmap linking IOC data sanitization, coupled modeling pillars, validation, and NOC strategy.}
   \label{fig:roadmap}
 \end{figure}

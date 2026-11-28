@@ -1,0 +1,131 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+\setmainfont{Arial}
+\setsansfont{Arial}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{amber}{HTML}{D99216}
+\definecolor{crimson}{HTML}{C84B31}
+\definecolor{slate}{HTML}{5C6B73}
+\definecolor{darktext}{HTML}{1F2933}
+\definecolor{softblue}{HTML}{EAF2F8}
+\definecolor{softteal}{HTML}{E8F6F3}
+\definecolor{softamber}{HTML}{FEF5E7}
+\definecolor{softred}{HTML}{FDF0ED}
+\definecolor{panelbg}{HTML}{F7F9FB}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    >=Stealth,
+    arrow/.style={->, thick, color=navy, rounded corners=3pt},
+    pill/.style={rectangle, rounded corners=4pt, line width=0.9pt, align=center, inner sep=5pt, text=darktext},
+    lane/.style={rectangle, rounded corners=6pt, dashed, line width=0.85pt, inner sep=7pt},
+]
+
+% Left Input Spine
+\node[pill, draw=navy, fill=navy, text=white, text width=2.85cm, minimum height=5.8cm] (input) {
+    \textbf{\faLock\ Leak-Free}\\[2pt]
+    \textbf{Temporal Engine}\\[6pt]
+    {\scriptsize
+    Strict Cutoff $t' < t$\\[6pt]
+    $\tilde{Y}_{c,t}^{\text{ema}}\ (\gamma=0.65)$\\[4pt]
+    Momentum \& Vol.\\[4pt]
+    Delegation \& Breadth\\[4pt]
+    3-Stage Host Flags\\
+    $(H^{\text{pre}}, H, H^{\text{post}})$\\[4pt]
+    Programme Exposure\\
+    $M_{c,t}^{\text{exp}} = \sum \omega E^{\text{prog}}$
+    }
+};
+
+% Lane 1A (Top)
+\node[pill, draw=navy, fill=softblue, text width=3.1cm, right=0.75cm of input.north east, anchor=north west, yshift=-0.1cm] (a1) {
+    \textbf{3 Base Learners}\\
+    {\scriptsize $M_1$: NB-GLM ($\log(1+\cdot)$)\\
+    $M_2$: RidgeCV (L2 Linear)\\
+    $M_3$: GBRT (Depth 3)}
+};
+\node[pill, draw=navy, fill=softblue, text width=3.0cm, right=0.5cm of a1] (a2) {
+    \textbf{SLSQP Ensemble}\\
+    {\scriptsize Expanding CV (2012--24)\\
+    $\min \sum (Y - \sum w_m \hat{Y}^{(m)})^2$\\
+    $\sum w_m = 1,\ w_m \ge 0$}
+};
+\node[pill, draw=crimson, fill=softred, text width=3.3cm, right=0.5cm of a2] (a3) {
+    \textbf{Conservation \& PI}\\
+    {\scriptsize $\hat{T}\ge\hat{G}\ge 0,\ \sum \hat{G}=329$\\
+    Heteroscedastic $\hat{s}(\hat{y})$\\
+    Conformal Boot ($B=2000$)}
+};
+
+% Lane 1B (Middle)
+\node[pill, draw=teal, fill=softteal, text width=3.1cm, below=0.7cm of a1] (b1) {
+    \textbf{Zero-Medal Risk Set}\\
+    {\scriptsize $|\mathcal{Z}_{2028}| = 65$ NOCs\\
+    Exclude AIN/EOR/ROC\\
+    L2 Logistic Hazard}
+};
+\node[pill, draw=teal, fill=softteal, text width=3.0cm, right=0.5cm of b1] (b2) {
+    \textbf{Prior Calibration}\\
+    {\scriptsize Shift $\delta_b \to 5.97\%$ Mean\\
+    Exact DP ($O(N^2)$)\\
+    $\mathbb{E}[K]=1.97,\ \text{CI }[0,5]$}
+};
+\node[pill, draw=teal, fill=softteal, text width=3.3cm, right=0.5cm of b2] (b3) {
+    \textbf{Breakthrough Odds}\\
+    {\scriptsize 100k MC Check ($\sigma^2=1.88$)\\
+    $P(K\ge 3)=31.4\%$\\
+    LBN (10.5\%), ANG (9.4\%)}
+};
+
+% Lane 1C (Bottom)
+\node[pill, draw=amber, fill=softamber, text width=3.1cm, below=0.7cm of b1] (c1) {
+    \textbf{SDE 3D Panel}\\
+    {\scriptsize $\text{NOC}\times\text{Sport}\times\text{Year}$\\
+    $N = 15,419$ (1988--2024)\\
+    Team-Dedup Medals}
+};
+\node[pill, draw=amber, fill=softamber, text width=3.0cm, right=0.5cm of c1] (c2) {
+    \textbf{Two-Way FE Model}\\
+    {\scriptsize $\hat{\beta}_1 = 0.124$ (Events)\\
+    $\hat{\beta}_2 = 0.136$ (Host Base)\\
+    $\hat{\beta}_3 = +0.245$ (New Sport)}
+};
+\node[pill, draw=amber, fill=softamber, text width=3.3cm, right=0.5cm of c2] (c3) {
+    \textbf{SDE Insights}\\
+    {\scriptsize Balassa $\text{RCA}_{c,s}$ Map\\
+    3-Stage Host Lifecycle\\
+    $+14.6$ Lift / $-6.1$ Drop}
+};
+
+% Background containers for Lanes
+\begin{scope}[on background layer]
+    \node[lane, draw=navy!60, fill=panelbg, fit=(a1)(a2)(a3),
+          label={[fill=white, text=navy, font=\sffamily\scriptsize\bfseries, anchor=west]north west:\;1A: Country Medal Projections}] (la) {};
+    \node[lane, draw=teal!70, fill=panelbg, fit=(b1)(b2)(b3),
+          label={[fill=white, text=teal, font=\sffamily\scriptsize\bfseries, anchor=west]north west:\;1B: Zero-Medal Breakthrough Odds}] (lb) {};
+    \node[lane, draw=amber!80, fill=panelbg, fit=(c1)(c2)(c3),
+          label={[fill=white, text=amber!90!black, font=\sffamily\scriptsize\bfseries, anchor=west]north west:\;1C: SDE Programme \& Host Effects}] (lc) {};
+\end{scope}
+
+% Arrows
+\draw[arrow] (input.east |- a1.west) -- (a1.west);
+\draw[arrow, color=teal] (input.east |- b1.west) -- (b1.west);
+\draw[arrow, color=amber!90!black] (input.east |- c1.west) -- (c1.west);
+
+\draw[arrow] (a1) -- (a2);
+\draw[arrow] (a2) -- (a3);
+\draw[arrow, color=teal] (b1) -- (b2);
+\draw[arrow, color=teal] (b2) -- (b3);
+\draw[arrow, color=amber!90!black] (c1) -- (c2);
+\draw[arrow, color=amber!90!black] (c2) -- (c3);
+
+\end{tikzpicture}
+\end{document}

@@ -178,14 +178,20 @@ def plot_fig5_rca_heatmap(cs_agg: pd.DataFrame) -> None:
     ax.set_xticklabels(top_sports, rotation=32, ha="right", fontsize=9.2)
     ax.set_yticks(np.arange(len(top_nocs)))
     ax.set_yticklabels(top_nocs, fontweight="bold", fontsize=9.5)
-    ax.grid(False)
+    ax.set_xticks(np.arange(-0.5, len(top_sports), 1), minor=True)
+    ax.set_yticks(np.arange(-0.5, len(top_nocs), 1), minor=True)
+    ax.grid(which="minor", color="white", linestyle="-", linewidth=1.2)
+    ax.grid(which="major", visible=False)
+    ax.tick_params(which="minor", bottom=False, left=False)
+    for sp in ("top", "right", "left", "bottom"):
+        ax.spines[sp].set_visible(False)
     fig.tight_layout()
     save_fig(fig, "fig5_sport_importance_rca.pdf")
 
 
 def plot_fig6_host_lifecycle(hl_df: pd.DataFrame, jpn_new: int, jpn_new_g: int, fra_new: int) -> None:
     apply_mcm_style()
-    fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.7))
 
     # (a) Host 3-stage trajectory
     ax = axes[0]
@@ -194,15 +200,27 @@ def plot_fig6_host_lifecycle(hl_df: pd.DataFrame, jpn_new: int, jpn_new_g: int, 
     x = np.array([0, 1, 2])
     for _, r in sub.iterrows():
         vals = [r["Total_prev"], r["Total_host"], r["Total_next"]]
-        ax.plot(x, vals, marker="o", alpha=0.55, linewidth=1.3, markersize=4.2, label=f"{r['Host_NOC']} {r['Year']}")
+        ax.plot(x, vals, marker="o", alpha=0.50, linewidth=1.25, markersize=4.0, label=f"{r['Host_NOC']} {r['Year']}")
     mean_vals = [sub["Total_prev"].mean(), sub["Total_host"].mean(), sub["Total_next"].mean()]
-    ax.plot(x, mean_vals, marker="s", color=PALETTE["crimson"], linewidth=2.8, markersize=7.5, zorder=5, label="Mean Trajectory")
-    for xi, mv in zip(x, mean_vals):
-        ax.text(xi, mv + 4.5, f"Mean: {mv:.1f}", ha="center", fontsize=8.8, fontweight="bold", color=PALETTE["crimson"])
+    ax.plot(x, mean_vals, marker="s", color=PALETTE["crimson"], linewidth=2.9, markersize=7.8, zorder=5, label="Mean Trajectory")
+    offsets_y = [6.5, 7.5, 6.5]
+    for xi, mv, dy in zip(x, mean_vals, offsets_y):
+        ax.text(xi, mv + dy, f"Mean: {mv:.1f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold",
+                color=PALETTE["crimson"], zorder=6,
+                bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=PALETTE["crimson"], alpha=0.92, lw=0.8))
+    ax.annotate("+14.6 Lift", xy=(0.55, 47.0), xytext=(0.18, 66.0),
+                arrowprops=dict(arrowstyle="->", color=PALETTE["teal"], lw=1.2),
+                fontsize=8.3, fontweight="bold", color=PALETTE["teal"],
+                bbox=dict(boxstyle="round,pad=0.2", facecolor="#F0F9F7", edgecolor=PALETTE["teal"], lw=0.7))
+    ax.annotate("−6.1 Drop", xy=(1.55, 49.0), xytext=(1.35, 31.0),
+                arrowprops=dict(arrowstyle="->", color=PALETTE["slate"], lw=1.2),
+                fontsize=8.3, fontweight="bold", color=PALETTE["slate"],
+                bbox=dict(boxstyle="round,pad=0.2", facecolor="#F5F7FA", edgecolor=PALETTE["slate"], lw=0.7))
     ax.set_xticks(x)
     ax.set_xticklabels(stages, fontweight="bold")
     ax.set_ylabel("Total Medals Won by Host NOC")
-    ax.legend(ncol=2, fontsize=7.6, loc="upper right")
+    ax.set_ylim(-2, 114)
+    ax.legend(ncol=2, fontsize=7.5, loc="upper right")
     ax.text(-0.12, 1.04, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
 
     # (b) Decomposition of Host Lift vs Host-Added Sports

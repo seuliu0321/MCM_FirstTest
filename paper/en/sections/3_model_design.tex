@@ -33,7 +33,22 @@ Because prediction variance scales strongly with expected medal volume, we model
 \begin{equation}
   \text{PI}_{0.95}(Y_{c,2028}) = \left[\max\left(0,\; \hat{Y}_{c,2028} - q_{0.95}\hat{s}(\hat{Y}_{c,2028})\right),\; \hat{Y}_{c,2028} + q_{0.95}\hat{s}(\hat{Y}_{c,2028})\right].
 \end{equation}
-Probabilities of improvement $P(\text{Improve}_c)$ and decline $P(\text{Decline}_c)$ relative to Paris 2024 are directly evaluated from the 2,000 simulated paths.
+Probabilities of improvement $P(\text{Improve}_c)$ and decline $P(\text{Decline}_c)$ relative to Paris 2024 are directly evaluated from the 2,000 simulated paths. Algorithm~\ref{alg:ensemble} summarizes the leak-free convex ensembling and conformal calibration workflow.
+
+\begin{algorithm}[H]
+\small
+\caption{SLSQP Convex Ensemble with Conservation and Conformal Bootstrap}
+\label{alg:ensemble}
+\KwIn{Unified panel $\mathcal{T}=\{1988,\dots,2024\}$, validation folds $\mathcal{T}_{\text{val}}=\{2012,2016,2020,2024\}$, $B=2000$.}
+\KwOut{Calibrated 2028 point forecasts $\hat{Y}_{c,2028}$ and $95\%$ intervals $\text{PI}_{0.95}(Y_{c,2028})$.}
+\ForEach{$t_{\text{val}} \in \mathcal{T}_{\text{val}}$}{
+  Construct lag features $\mathbf{x}_{c,t}$ strictly from $t' < t$ plus known $E^{\text{prog}}_{s,t}, H_{c,t}$\;
+  Train $M_1$ (NB-GLM), $M_2$ (RidgeCV), $M_3$ (GBRT) on $t < t_{\text{val}}$ and predict $\hat{Y}^{(m)}_{c,t_{\text{val}}}$\;
+}
+Solve $\mathbf{w}^* = \arg\min_{\mathbf{w} \ge 0,\,\sum w_m = 1} \sum_{t_{\text{val}},c}\big(Y_{c,t_{\text{val}}} - \sum_m w_m \hat{Y}^{(m)}_{c,t_{\text{val}}}\big)^2$ via SLSQP\;
+Fit heteroscedastic scale $\hat{s}(\hat{y}) = \sqrt{\hat{a}+\hat{b}\hat{y}}$ and compute split-conformal quantile $q_{0.95}$ on OOF residuals\;
+Refit base learners on $1988\text{--}2024$, enforce $\hat{T}_{c,2028}\ge\hat{G}_{c,2028}\ge 0$ and $\sum_c \hat{G}_{c,2028}=329$, then sample $B=2000$ paired bootstrap paths for $\text{PI}_{0.95}$ and $P(\text{Improve}_c), P(\text{Decline}_c)$\;
+\end{algorithm}
 
 \subsubsection{Sub-Model 1B: Zero-Medal Breakthrough Odds via Poisson--Binomial DP}
 Restricting attention to sovereign nations in the zero-medal risk set $\mathcal{Z}_t$, we fit an L2-regularized logistic discrete-time hazard model on lagged log athletes, log entries, delegation growth rate, sport breadth, cumulative appearances, individual-sport share, and female share. Because class-balanced weighting inflates raw probabilities, we shift the log-odds intercept $\delta_b$ so the mean predicted probability matches the modern empirical hazard rate ($5.97\%$ across 2000--2024): $\hat{p}_{i,2028}^{\text{cal}} = \sigma(\text{logit}(\hat{p}_i) + \delta_b)$.
@@ -77,7 +92,20 @@ In \textbf{Stage 3}, to identify where three representative countries (USA, Braz
 \begin{equation}
   \text{CIOS}_{c,s} = 0.30\,\tilde{E}_{s,2024} + 0.30\,\tilde{A}_{c,s} + 0.25\,\text{Headroom}_{c,s} + 0.15\,\text{Gap}_{c,s}^{\text{conv}},
 \end{equation}
-combining normalized event pool size, athlete talent base, non-saturation headroom $1 - \bar{M}_{c,s}/\text{Cap}_s$, and conversion efficiency gap relative to the global 75th percentile.
+combining normalized event pool size, athlete talent base, non-saturation headroom $1 - \bar{M}_{c,s}/\text{Cap}_s$, and conversion efficiency gap relative to the global 75th percentile. Algorithm~\ref{alg:coach} formalizes the three-stage causal identification pipeline.
+
+\begin{algorithm}[H]
+\small
+\caption{De-Confounded Breakpoint Screening and Dual Causal Coach Validation}
+\label{alg:coach}
+\KwIn{Country--sport--year panel ($1972\text{--}2024$), benchmark coaching tenures (Károlyi, Lang Ping).}
+\KwOut{Detected breakpoints $\mathcal{B}$, causal ATT $\hat{\delta}_{\text{coach}}$, and 3-country CIOS picks.}
+Estimate baseline log-medal model controlling for $\log E^{\text{prog}}_{s,t}, H_{c,t}, \log(1+A_{c,s,t})$, and $\log(1+T^{\text{other}}_{c,t})$\;
+Compute residuals $r_{c,s,t} = M_{c,s,t} - \hat{M}^{\text{base}}_{c,s,t}$ and scan non-host $t_0 \in [1984, 2020]$ for Welch $Z_{c,s,t_0} > 2.0$ with sustained jumps ($\Delta M \ge 1.5$ or $0\to +$), deduplicated within 8-year windows $\to 196$ events\;
+Validate 4 benchmark tenures via SLSQP Synthetic Control ($\mathbf{v}^* \in \Delta$) and in-space placebos\;
+Estimate Staggered Two-Way FE DID $\hat{\delta}_{\text{coach}}$ across all 196 events and verify via 200 random shifts\;
+Rank non-saturated programmes ($\bar{A}_{c,s}\ge 4, \text{Headroom}\ge 0.45$) by $\text{CIOS}_{c,s}$ for USA, BRA, and IND\;
+\end{algorithm}
 
 \subsection{Problem 3: Strategic Indices for NOC Decision-Making}
 To uncover actionable structural regularities, we define three quantitative indices: (1) \textbf{Programme Vulnerability} $V_c = \sum_s w_{c,s} \cdot \text{CV}(E^{\text{prog}}_{s,2000:2024})$ paired with $\text{HHI}_c$; (2) \textbf{Host Legacy Retention Rate} $\text{LRR}_c = (T_{c,t+4} - T_{c,t-4})/(T_{c,t} - T_{c,t-4})$ measuring post-Games retention of host gains; and (3) \textbf{Female Medal Efficiency} $\text{FME}_c = (\text{rate}_c^F + 0.01)/(\text{rate}_c^M + 0.01)$ comparing per-athlete medal conversion across genders.

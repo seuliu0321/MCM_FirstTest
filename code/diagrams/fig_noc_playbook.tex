@@ -1,0 +1,78 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+\setmainfont{Arial}
+\setsansfont{Arial}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{amber}{HTML}{D99216}
+\definecolor{crimson}{HTML}{C84B31}
+\definecolor{plum}{HTML}{6D597A}
+\definecolor{slate}{HTML}{5C6B73}
+\definecolor{darktext}{HTML}{1F2933}
+\definecolor{softblue}{HTML}{EAF2F8}
+\definecolor{softteal}{HTML}{E8F6F3}
+\definecolor{softamber}{HTML}{FEF5E7}
+\definecolor{softplum}{HTML}{F3EFF6}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    card/.style={
+        rectangle, rounded corners=6pt, line width=1.1pt,
+        text=darktext, align=left, inner sep=9pt, text width=7.3cm, minimum height=2.95cm
+    }
+]
+
+% Title Header Strip (total outer width = 2*7.3 + 2*0.6 + 0.55 ~ 15.8cm)
+\node[rectangle, rounded corners=5pt, fill=navy, text=white, text width=15.65cm, align=center, inner sep=7pt] (hdr) {
+    \textbf{\faChessKnight\quad Executive NOC Strategic Playbook: Translating Model Outputs into 2028 Resource Allocation}
+};
+
+% Card 1: Portfolio Diversification (top-left aligned with hdr)
+\node[card, draw=teal, fill=softteal, anchor=north west] (c1) at ([yshift=-0.38cm]hdr.south west) {
+    \textbf{\color{teal}\faThLarge\quad 1. Portfolio Diversification \& Risk Hedging}\\[4pt]
+    {\scriptsize
+    \textbf{Diagnosis:} Single-sport dependence or high programme churn exposes medal tables to IOC event cuts (e.g., Weightlifting $15\to 10$).\\[3pt]
+    \textbf{Action Rule:} Maintain broad multi-sport bases ($\text{HHI} < 0.15$) and hedge volatile disciplines ($V_c < 0.07$).\\[5pt]
+    \fcolorbox{teal}{white}{\color{teal}\bfseries Benchmarks: GBR ($\text{HHI}=0.093$) \& KOR ($V_c=0.066$)}
+    }
+};
+
+% Card 2: Host Legacy Conversion (top-right aligned with hdr)
+\node[card, draw=navy, fill=softblue, anchor=north east] (c2) at ([yshift=-0.38cm]hdr.south east) {
+    \textbf{\color{navy}\faLandmark\quad 2. Host Legacy Pipeline Conversion}\\[4pt]
+    {\scriptsize
+    \textbf{Diagnosis:} Hosts gain $+14.6$ Total medals in year $t$, yet post-Games retention diverges sharply between talent builders and venue-only spenders.\\[3pt]
+    \textbf{Action Rule:} Lock host-cycle funding into 8-year youth pipelines and leverage newly added host sports ($\hat{\beta}_3 = +0.245$).\\[5pt]
+    \fcolorbox{navy}{white}{\color{navy}\bfseries Target: $\text{LRR}_c > 71.8\%$ Median (GBR $114\%$ vs.\ GRE $-333\%$)}
+    }
+};
+
+% Card 3: Female Efficiency Lever
+\node[card, draw=plum, fill=softplum, below=0.42cm of c1] (c3) {
+    \textbf{\color{plum}\faVenus\quad 3. Gender-Parity Medal Efficiency Lever}\\[4pt]
+    {\scriptsize
+    \textbf{Diagnosis:} Global female participation reached $49.1\%$ in 2024; nations converting female entries efficiently outgrow peers nearly 3:1.\\[3pt]
+    \textbf{Action Rule:} Reallocate marginal funding to high-conversion women's individual disciplines for non-medalist and rising NOCs.\\[5pt]
+    \fcolorbox{plum}{white}{\color{plum}\bfseries Gap: $\text{FME}\ge 1.0$ ($+3.27$ medals) vs.\ $\text{FME}<1.0$ ($+1.18$)}
+    }
+};
+
+% Card 4: Precision Coach Acquisition
+\node[card, draw=amber, fill=softamber, below=0.42cm of c2] (c4) {
+    \textbf{\color{amber!90!black}\faTrophy\quad 4. Precision ``Great Coach'' ROI Targeting}\\[4pt]
+    {\scriptsize
+    \textbf{Diagnosis:} Elite coaching transfers yield $+1.93$ Total ($+0.68$ Gold) medals/Games across multi-cycle windows ($p < 10^{-68}$).\\[3pt]
+    \textbf{Action Rule:} Target non-saturated large-pool sports ($\text{CIOS} > 0.55$) with strong athlete bases but conversion gaps.\\[5pt]
+    \fcolorbox{amber}{white}{\color{amber!85!black}\tiny\bfseries USA Rowing $+1.42$ $\bullet$ BRA Athletics $+1.79$ $\bullet$ IND Athletics $+1.84$}
+    }
+};
+
+\end{tikzpicture}
+\end{document}

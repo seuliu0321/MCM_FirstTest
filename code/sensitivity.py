@@ -113,7 +113,25 @@ def run_sensitivity_suite() -> dict:
     sens_df = pd.DataFrame(rows)
     sens_df.to_csv(RESULTS_DIR / "sensitivity_summary.csv", index=False)
 
-    plot_fig10_sensitivity(sens_df, scen_df, coach_sens_df)
+    # 4. 4x4 Joint Sensitivity Grid (Decay_Gamma x Train_Window) for 2D Response Surface
+    grid_rows = []
+    start_years = [1960, 1984, 1988, 1992]
+    for sy in start_years:
+        for g in gammas:
+            res = run_problem1_medals(gamma=g, start_year=sy, save_outputs=False)
+            p_df = res["proj_df"].set_index("NOC")
+            grid_rows.append({
+                "start_year": sy,
+                "gamma": g,
+                "Gold_OOF_RMSE": round(res["gold_ens"]["RMSE"], 4),
+                "Total_OOF_RMSE": round(res["total_ens"]["RMSE"], 4),
+                "Total_PICP_2024": round(res["total_ens"]["PICP_2024"], 4),
+                "USA_2028_Total": float(p_df.loc["USA", "Total_2028_pred"]),
+            })
+    grid_df = pd.DataFrame(grid_rows)
+    grid_df.to_csv(RESULTS_DIR / "sensitivity_2d_grid.csv", index=False)
+
+    plot_fig10_sensitivity(grid_df, scen_df, coach_sens_df)
 
     payload = {
         "p1_sensitivity": rows,
@@ -130,51 +148,96 @@ def run_sensitivity_suite() -> dict:
     return payload
 
 
-def plot_fig10_sensitivity(sens_df: pd.DataFrame, scen_df: pd.DataFrame, coach_sens_df: pd.DataFrame) -> None:
-    apply_mcm_style()
-    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.3))
+def plot_fig10_sensitivity(grid_df: pd.DataFrame, scen_df: pd.DataFrame, coach_sens_df: pd.DataFrame) -> None:
+    from scipy.ndimage import zoom
 
-    # (a) Gamma & Window OOF RMSE
+    apply_mcm_style()
+    fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.5), gridspec_kw={"width_ratios": [1.18, 1.05, 0.95]})
+
+    # (a) 2D Continuous Joint Parameter Sensitivity Surface (Decay gamma x Train Window)
     ax = axes[0]
-    g_sub = sens_df[sens_df["Dimension"] == "Decay_Gamma"]
-    ax.plot(g_sub["Setting"], g_sub["Total_OOF_RMSE"], "o-", color=PALETTE["navy"], linewidth=2.0, label="Total RMSE")
-    ax.plot(g_sub["Setting"], g_sub["Gold_OOF_RMSE"], "s--", color=PALETTE["amber"], linewidth=2.0, label="Gold RMSE")
+    piv = grid_df.pivot(index="start_year", columns="gamma", values="Total_OOF_RMSE")
+    piv_usa = grid_df.pivot(index="start_year", columns="gamma", values="USA_2028_Total")
+    z_mat = piv.values
+    z_smooth = zoom(z_mat, 16, order=3)
+    im = ax.imshow(
+        z_smooth, cmap="YlGnBu_r", aspect="auto", origin="lower",
+        extent=[-0.5, len(piv.columns) - 0.5, -0.5, len(piv.index) - 0.5],
+        vmin=z_mat.min() - 0.03, vmax=z_mat.max() + 0.03,
+    )
+    xs_s = np.linspace(-0.5, len(piv.columns) - 0.5, z_smooth.shape[1])
+    ys_s = np.linspace(-0.5, len(piv.index) - 0.5, z_smooth.shape[0])
+    cs = ax.contour(xs_s, ys_s, z_smooth, levels=6, colors="#1F2933", linewidths=0.7, alpha=0.55)
+    ax.clabel(cs, inline=True, fontsize=6.8, fmt="%.2f")
+
+    for i, sy in enumerate(piv.index):
+        for j, g in enumerate(piv.columns):
+            val = z_mat[i, j]
+            usa_v = piv_usa.values[i, j]
+            is_base = (sy == 1988 and abs(g - 0.65) < 1e-6)
+            tcol = "white" if val < 2.84 else "#1F2933"
+            ax.text(j, i, f"{val:.2f}\n({usa_v:.0f})", ha="center", va="center",
+                    fontsize=7.3, fontweight="bold" if is_base else "normal", color=tcol, zorder=6)
+            if is_base:
+                from matplotlib.patches import Rectangle
+                ax.add_patch(Rectangle((j - 0.44, i - 0.40), 0.88, 0.80,
+                                       facecolor="none", edgecolor=PALETTE["amber"], linewidth=2.2, zorder=5))
+
+    cbar = fig.colorbar(im, ax=ax, fraction=0.042, pad=0.03)
+    cbar.set_label("Total OOF RMSE", fontsize=8.4)
+    cbar.ax.tick_params(labelsize=7.6)
+    ax.set_xticks(np.arange(len(piv.columns)))
+    ax.set_xticklabels([rf"$\gamma={g:.2f}$" for g in piv.columns], fontsize=8.4)
+    ax.set_yticks(np.arange(len(piv.index)))
+    ax.set_yticklabels([f"{sy}–24" for sy in piv.index], fontsize=8.4, fontweight="bold")
     ax.set_xlabel("Temporal Decay Parameter")
-    ax.set_ylabel("OOF RMSE (Medals)")
-    ax.set_ylim(1.3, 3.1)
-    ax.legend(loc="center right", fontsize=8.3)
-    ax.text(-0.14, 1.04, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
+    ax.set_ylabel("Training Window")
+    ax.set_title("Joint RMSE (USA 2028 Total)", fontsize=9.2, fontweight="bold", pad=6)
+    ax.grid(False)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.text(-0.18, 1.05, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
 
     # (b) 2028 Scenario Comparison for Top 6 NOCs
     ax2 = axes[1]
     top6 = scen_df.head(6)
     x = np.arange(len(top6))
     w = 0.26
-    ax2.bar(x - w, top6["Baseline_329"], width=w, color=PALETTE["navy"], label="Baseline (329)")
-    ax2.bar(x, top6["LA28_Expansion_347"], width=w, color=PALETTE["teal"], label="LA28 +18 Events")
-    ax2.bar(x + w, top6["RUS_Return_Scenario"], width=w, color=PALETTE["crimson"], label="RUS/ROC Return")
+    ax2.bar(x - w, top6["Baseline_329"], width=w, color=PALETTE["navy"], edgecolor="#333333", linewidth=0.4, label="Baseline (329)")
+    ax2.bar(x, top6["LA28_Expansion_347"], width=w, color=PALETTE["teal"], edgecolor="#333333", linewidth=0.4, label="LA28 +18 Events")
+    ax2.bar(x + w, top6["RUS_Return_Scenario"], width=w, color=PALETTE["crimson"], edgecolor="#333333", linewidth=0.4, label="RUS/ROC Return")
+    # Crisp delta callouts for USA without touching adjacent bars
+    usa_r = top6[top6["NOC"] == "USA"].iloc[0]
+    ax2.text(0, usa_r["LA28_Expansion_347"] + 2.5, f"+{usa_r['LA28_Expansion_347'] - usa_r['Baseline_329']:.1f}",
+             ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=PALETTE["teal"])
+    ax2.text(0 + w + 0.05, usa_r["RUS_Return_Scenario"] + 2.5, f"{usa_r['RUS_Return_Scenario'] - usa_r['Baseline_329']:.1f}",
+             ha="left", va="bottom", fontsize=7.6, fontweight="bold", color=PALETTE["crimson"])
     ax2.set_xticks(x)
     ax2.set_xticklabels(top6["NOC"], fontweight="bold")
     ax2.set_ylabel("Projected 2028 Total Medals")
+    ax2.set_ylim(0, top6["LA28_Expansion_347"].max() * 1.15)
     ax2.legend(loc="upper right", fontsize=7.8)
-    ax2.text(-0.14, 1.04, "(b)", transform=ax2.transAxes, fontsize=11.5, fontweight="bold")
+    ax2.text(-0.14, 1.05, "(b)", transform=ax2.transAxes, fontsize=11.5, fontweight="bold")
 
-    # (c) Great Coach Z-threshold ATT Stability
+    # (c) Great Coach Z-threshold ATT Stability with 95% CI Ribbon
     ax3 = axes[2]
     xc = np.arange(len(coach_sens_df))
     y_att = coach_sens_df["DID_Total_ATT"].values
     y_err = 1.96 * coach_sens_df["Std_Err"].values
+    ax3.fill_between(xc, y_att - y_err, y_att + y_err, color=PALETTE["light_blue"], alpha=0.28, label="95% CI Band")
     ax3.errorbar(xc, y_att, yerr=y_err, fmt="D-", color=PALETTE["navy"], ecolor=PALETTE["crimson"],
-                 elinewidth=2.0, capsize=4.5, markersize=6.5)
+                 elinewidth=2.0, capsize=4.5, markersize=6.5, label="DID Estimate")
     for i, r in coach_sens_df.iterrows():
-        ax3.text(i, r["DID_Total_ATT"] + 1.96 * r["Std_Err"] + 0.08, f"n={int(r['N_Events'])}\n{r['DID_Total_ATT']:.2f}",
-                 ha="center", va="bottom", fontsize=8.0)
+        ax3.text(i, r["DID_Total_ATT"] + 1.96 * r["Std_Err"] + 0.08, f"n={int(r['N_Events'])}\n+{r['DID_Total_ATT']:.2f}",
+                 ha="center", va="bottom", fontsize=8.0, fontweight="bold")
     ax3.set_xticks(xc)
-    ax3.set_xticklabels([f"Z ≥ {z:.1f}" for z in coach_sens_df["Z_Threshold"]], fontweight="bold")
+    ax3.set_xticklabels([rf"$Z \geq {z:.1f}$" for z in coach_sens_df["Z_Threshold"]], fontweight="bold")
     ax3.set_xlabel("Breakpoint Detection Threshold")
     ax3.set_ylabel("Estimated Coach ATT (Medals/Games)")
-    ax3.set_ylim(0, max(y_att + y_err) * 1.25)
-    ax3.text(-0.14, 1.04, "(c)", transform=ax3.transAxes, fontsize=11.5, fontweight="bold")
+    ax3.set_xlim(-0.3, 2.3)
+    ax3.set_ylim(0, max(y_att + y_err) * 1.26)
+    ax3.legend(loc="lower right", fontsize=7.8)
+    ax3.text(-0.16, 1.05, "(c)", transform=ax3.transAxes, fontsize=11.5, fontweight="bold")
 
     fig.tight_layout()
     save_fig(fig, "fig10_sensitivity_analysis.pdf")

@@ -15,7 +15,22 @@
 \begin{equation}
   \tilde{Y}_{c,t}^{\text{ema}} = \frac{\sum_{k=1}^{4} \gamma^{k-1} Y_{c,t-4k} \cdot \mathbb{I}(c \in \mathcal{C}_{t-4k})}{\sum_{k=1}^{4} \gamma^{k-1} \cdot \mathbb{I}(c \in \mathcal{C}_{t-4k})},
 \end{equation}
-并联合滞后动量、波动率、对数参赛人数与项目数、转化效率、女性占比、三阶段东道主变量及项目奖牌池曝光度 $M_{c,t}^{\text{exp}}$。在时间滚动折 $t_{\text{val}} \in \{2012, 2016, 2020, 2024\}$ 上训练三个互补基学习器：（1）对计数滞后取 $\log(1+\cdot)$ 的负二项广义线性模型（NB-GLM）；（2）具备线性外推能力的 L2 正则化岭回归（RidgeCV）；（3）捕获非线性交互的梯度提升回归树（GBRT）。通过 SLSQP 求解非负凸组合权重 $w_1+w_2+w_3=1$。2028 年预测施加单调性约束（$\hat{T} \ge \hat{G} \ge 0$）及全球守恒校准（金牌总数校准至 329，总奖牌按近三届均值比 $\hat{\rho}_{T/G}=3.1660$ 校准）。随后在异方差尺度函数 $\hat{s}(\hat{y})=\sqrt{\hat{a}+\hat{b}\hat{y}}$ 上结合 $B=2000$ 次残差自助采样与共形分位数 $q_{0.95}$ 构造 95\% 预测区间 \cite{lei2018}。
+并联合滞后动量、波动率、对数参赛人数与项目数、转化效率、女性占比、三阶段东道主变量及项目奖牌池曝光度 $M_{c,t}^{\text{exp}}$。在时间滚动折 $t_{\text{val}} \in \{2012, 2016, 2020, 2024\}$ 上训练三个互补基学习器：（1）对计数滞后取 $\log(1+\cdot)$ 的负二项广义线性模型（NB-GLM）；（2）具备线性外推能力的 L2 正则化岭回归（RidgeCV）；（3）捕获非线性交互的梯度提升回归树（GBRT）。通过 SLSQP 求解非负凸组合权重 $w_1+w_2+w_3=1$。2028 年预测施加单调性约束（$\hat{T} \ge \hat{G} \ge 0$）及全球守恒校准（金牌总数校准至 329，总奖牌按近三届均值比 $\hat{\rho}_{T/G}=3.1660$ 校准）。随后在异方差尺度函数 $\hat{s}(\hat{y})=\sqrt{\hat{a}+\hat{b}\hat{y}}$ 上结合 $B=2000$ 次残差自助采样与共形分位数 $q_{0.95}$ 构造 95\% 预测区间 \cite{lei2018}，完整求解流程见算法~\ref{alg:zh_ensemble}。
+
+\begin{algorithm}[H]
+\small
+\caption{基于守恒校准与共形自助法的 SLSQP 凸集成预测流程}
+\label{alg:zh_ensemble}
+\KwIn{统一三维面板（1988--2024），时间滚动验证折 $\mathcal{T}_{\text{val}}=\{2012,2016,2020,2024\}$，$B=2000$。}
+\KwOut{2028 年守恒校准点预测 $\hat{Y}_{c,2028}$ 与 95\% 预测区间 $\text{PI}_{0.95}(Y_{c,2028})$。}
+\ForEach{$t_{\text{val}} \in \mathcal{T}_{\text{val}}$}{
+  仅利用 $t' < t$ 历史数据与已知 $E^{\text{prog}}_{s,t}, H_{c,t}$ 构造无泄露特征向量 $\mathbf{x}_{c,t}$\;
+  在 $t < t_{\text{val}}$ 上训练 NB-GLM、RidgeCV 与 GBRT 并生成样本外预测 $\hat{Y}^{(m)}_{c,t_{\text{val}}}$\;
+}
+通过 SLSQP 求解非负凸组合权重 $\mathbf{w}^* = \arg\min_{\mathbf{w} \ge 0,\,\sum w_m = 1} \sum_{t_{\text{val}},c}\big(Y_{c,t_{\text{val}}} - \sum_m w_m \hat{Y}^{(m)}_{c,t_{\text{val}}}\big)^2$\;
+基于样本外残差拟合异方差尺度 $\hat{s}(\hat{y}) = \sqrt{\hat{a}+\hat{b}\hat{y}}$ 并计算共形分位数 $q_{0.95}$\;
+在 1988--2024 全样本重训练后施加 $\hat{T}\ge\hat{G}\ge 0$ 与 $\sum \hat{G}_{c,2028}=329$ 守恒约束，经 2000 次自助采样输出 $\text{PI}_{0.95}$ 与升降概率\;
+\end{algorithm}
 
 \subsubsection{子模型 1B：零奖牌国家首牌突破的泊松--二项分布}
 在 1988--2024 零奖牌主权风险集上训练带 L2 正则化的离散时间逻辑回归模型，并对对数几率截距施加先验校准，使其均值对齐 2000--2024 现代平均破零率（5.97\%）。对于 2028 年 65 个零奖牌活跃国，通过 $O(N^2)$ 动态规划精确递推泊松--二项分布律 $P(K_{2028}=k)$ \cite{hong2013}：
@@ -45,7 +60,20 @@
 \begin{equation}
   \text{CIOS}_{c,s} = 0.30\,\tilde{E}_{s,2024} + 0.30\,\tilde{A}_{c,s} + 0.25\,\text{Headroom}_{c,s} + 0.15\,\text{Gap}_{c,s}^{\text{conv}},
 \end{equation}
-在排除已饱和项目后，为美、巴、印三国锁定最高性价比目标项目及预期增牌区间。
+在排除已饱和项目后，为美、巴、印三国锁定最高性价比目标项目及预期增牌区间（算法~\ref{alg:zh_coach}）。
+
+\begin{algorithm}[H]
+\small
+\caption{去混杂名帅断点筛查与双重因果检验流程}
+\label{alg:zh_coach}
+\KwIn{国家--大项--届次面板（1972--2024），卡罗利与郎平历史基准执教案例。}
+\KwOut{结构断点集 $\mathcal{B}$、因果处理效应 $\hat{\delta}_{\text{coach}}$ 及三国 CIOS 推荐清单。}
+拟合基准对数模型控制 $\log E^{\text{prog}}_{s,t}, H_{c,t}, \log(1+A_{c,s,t})$ 与国家同期他项实力 $\log(1+T^{\text{other}}_{c,t})$\;
+提取残差 $r_{c,s,t}$，扫描非东道主 $t_0 \in [1984, 2020]$ 并以 Welch $Z > 2.0$ 结合持续跃升筛选 $\to 196$ 个断点\;
+针对 4 个历史真值案例求解 SLSQP 合成控制权重并执行空间安慰剂检验\;
+在全样本 196 个断点上估计多期双向固定效应 DID（$\hat{\delta}_{\text{coach}}$）并开展 200 次随机置换检验\;
+按 $\text{CIOS}_{c,s}$ 对未饱和潜力项目排序，输出美国、巴西、印度推荐目标及预期增量\;
+\end{algorithm}
 
 \subsection{问题三：奥委会战略决策指标}
 问题三定义赛程变动脆弱度 $V_c = \sum_s w_{c,s}\cdot\text{CV}(E^{\text{prog}}_{s,2000:2024})$、东道主遗产保留率 $\text{LRR}_c = (T_{c,t+4}-T_{c,t-4})/(T_{c,t}-T_{c,t-4})$ 及女性相对夺牌效率 $\text{FME}_c$，系统评估结构风险与性别红利。

@@ -19,6 +19,8 @@ from utils import (
     update_all_results,
 )
 import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+from mpl_toolkits.axes_grid1.inset_locator import mark_inset
 
 
 FEATURE_COLS = [
@@ -473,9 +475,9 @@ def run_problem1_medals(gamma: float = 0.65, start_year: int = 1988, save_output
 
 def plot_fig1_backtest(oof_store: dict, backtest_df: pd.DataFrame) -> None:
     apply_mcm_style()
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.9))
 
-    # (a) 2024 Out-of-sample Total Medals Actual vs Predicted with 95% PI
+    # (a) 2024 Out-of-sample Total Medals Actual vs Predicted with 95% PI + Zoom-in Inset
     df24 = oof_store["Total"]["meta"]
     df24 = df24[df24["Year"] == 2024].copy()
     ax = axes[0]
@@ -483,22 +485,78 @@ def plot_fig1_backtest(oof_store: dict, backtest_df: pd.DataFrame) -> None:
     yerr_hi = np.maximum(0, df24["Total_hi95"] - df24["Total_pred"])
     ax.errorbar(
         df24["Total"], df24["Total_pred"], yerr=[yerr_lo, yerr_hi],
-        fmt="o", markersize=4.5, color=PALETTE["navy"], ecolor=PALETTE["light_blue"],
-        elinewidth=1.0, capsize=2, alpha=0.85, label="NOCs (95% PI)"
+        fmt="o", markersize=4.2, color=PALETTE["navy"], ecolor=PALETTE["light_blue"],
+        elinewidth=0.95, capsize=1.8, alpha=0.85, label="NOCs (95% PI)"
     )
     lim = max(df24["Total"].max(), df24["Total_hi95"].max()) * 1.05
     ax.plot([0, lim], [0, lim], linestyle="--", color=PALETTE["crimson"], linewidth=1.3, label="Identity (y = x)")
+
+    # Explicit non-overlapping offsets for top 6 NOCs (fixes GBR vs FRA collision)
+    offsets_main = {
+        "USA": (-18, 12),
+        "CHN": (-18, 11),
+        "GBR": (-28, 10),
+        "FRA": (12, -14),
+        "AUS": (-22, 11),
+        "JPN": (12, -10),
+    }
     for _, row in df24.sort_values("Total", ascending=False).head(6).iterrows():
-        ax.annotate(row["NOC"], (row["Total"], row["Total_pred"]), xytext=(4, 3), textcoords="offset points", fontsize=8.5, fontweight="bold")
+        noc = row["NOC"]
+        dx, dy = offsets_main.get(noc, (5, 4))
+        ax.annotate(
+            noc, (row["Total"], row["Total_pred"]),
+            xytext=(dx, dy), textcoords="offset points",
+            fontsize=8.3, fontweight="bold", color=PALETTE["dark_text"],
+            arrowprops=dict(arrowstyle="-", color="#7F8C8D", lw=0.7),
+        )
+
     m_tot = oof_store["Total"]["m_ens"]
-    ax.text(0.05, 0.88, f"OOF R² = {m_tot['R2']:.3f}\nOOF RMSE = {m_tot['RMSE']:.2f}\n2024 PICP = {m_tot['PICP_2024']:.1%}",
-            transform=ax.transAxes, fontsize=8.8, bbox=dict(boxstyle="round,pad=0.35", facecolor="#F5F7FA", edgecolor="#CBD2D9"))
+    ax.text(0.04, 0.80, f"OOF $R^2$ = {m_tot['R2']:.3f}\nOOF RMSE = {m_tot['RMSE']:.2f}\n2024 PICP = {m_tot['PICP_2024']:.1%}",
+            transform=ax.transAxes, fontsize=8.6,
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#F5F7FA", edgecolor="#CBD2D9"))
     ax.set_xlabel("Actual Total Medals (Paris 2024)")
     ax.set_ylabel("Predicted Total Medals (Out-of-Sample)")
-    ax.set_xlim(-2, lim)
-    ax.set_ylim(-2, lim)
-    ax.legend(loc="lower right")
+    ax.set_xlim(-3, lim)
+    ax.set_ylim(-3, lim)
+    ax.legend(loc="upper left", bbox_to_anchor=(0.02, 0.77), fontsize=8.3)
     ax.text(-0.12, 1.04, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
+
+    # Zoom-in Inset in spacious lower-right triangle for 0-36 medal cluster
+    axins = ax.inset_axes([0.53, 0.08, 0.43, 0.43])
+    sub_in = df24[(df24["Total"] <= 36) & (df24["Total_pred"] <= 38)].copy()
+    in_lo = np.maximum(0, sub_in["Total_pred"] - sub_in["Total_lo95"])
+    in_hi = np.maximum(0, sub_in["Total_hi95"] - sub_in["Total_pred"])
+    axins.errorbar(
+        sub_in["Total"], sub_in["Total_pred"], yerr=[in_lo, in_hi],
+        fmt="o", markersize=3.3, color=PALETTE["navy"], ecolor=PALETTE["light_blue"],
+        elinewidth=0.8, capsize=1.5, alpha=0.85
+    )
+    axins.plot([0, 38], [0, 38], linestyle="--", color=PALETTE["crimson"], linewidth=1.1)
+    inset_offsets = {
+        "NED": (-16, 10),
+        "KOR": (8, -10),
+        "CAN": (-18, 9),
+        "NZL": (8, -9),
+        "HUN": (-16, 8),
+        "BRA": (9, -8),
+        "ESP": (8, 6),
+    }
+    for _, row in sub_in[sub_in["NOC"].isin(inset_offsets.keys())].iterrows():
+        dx, dy = inset_offsets[row["NOC"]]
+        axins.annotate(
+            row["NOC"], (row["Total"], row["Total_pred"]),
+            xytext=(dx, dy), textcoords="offset points",
+            fontsize=7.2, fontweight="bold", color=PALETTE["dark_text"],
+            arrowprops=dict(arrowstyle="-", color="#95A5A6", lw=0.6),
+        )
+    axins.set_xlim(-1, 37)
+    axins.set_ylim(-1, 41)
+    axins.set_xticks([0, 10, 20, 30])
+    axins.set_yticks([0, 10, 20, 30, 40])
+    axins.tick_params(labelsize=7.3)
+    axins.set_title("Zoom: 0–36 Medals", fontsize=7.8, fontweight="bold", pad=2)
+    axins.set_facecolor("#FAFBFD")
+    mark_inset(ax, axins, loc1=2, loc2=3, fc="none", ec="#64748B", lw=0.85, ls="--")
 
     # (b) Model Comparison RMSE (2012-2024 Expanding-Window OOF)
     ax2 = axes[1]
@@ -514,6 +572,12 @@ def plot_fig1_backtest(oof_store: dict, backtest_df: pd.DataFrame) -> None:
     for bar in list(b1) + list(b2):
         ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.08, f"{bar.get_height():.2f}",
                  ha="center", va="bottom", fontsize=8.2)
+    # Highlight ensemble reduction vs best single base learner
+    imp_g = (min(rmse_g[:3]) - rmse_g[3]) / min(rmse_g[:3]) * 100
+    imp_t = (min(rmse_t[:3]) - rmse_t[3]) / min(rmse_t[:3]) * 100
+    ax2.text(0.97, 0.64, f"Ensemble Gain vs. Best Base:\n• Gold RMSE: −{imp_g:.1f}%\n• Total RMSE: −{imp_t:.1f}%",
+             transform=ax2.transAxes, ha="right", va="top", fontsize=8.1,
+             bbox=dict(boxstyle="round,pad=0.32", facecolor="#F0F9F7", edgecolor=PALETTE["teal"], lw=0.9))
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels)
     ax2.set_ylabel("Out-of-Sample RMSE (Medals)")
@@ -529,7 +593,12 @@ def plot_fig2_2028_projections(proj_df: pd.DataFrame) -> None:
     apply_mcm_style()
     top15 = proj_df.head(15).iloc[::-1].reset_index(drop=True)
     y = np.arange(len(top15))
-    fig, axes = plt.subplots(1, 2, figsize=(12.0, 5.8), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 5.9), sharey=True)
+
+    # Alternating row shading for readability
+    for ax in axes:
+        for i in range(0, len(top15), 2):
+            ax.axhspan(i - 0.45, i + 0.45, color="#F6F8FA", zorder=0)
 
     # (a) Gold Projections
     ax = axes[0]
@@ -538,13 +607,17 @@ def plot_fig2_2028_projections(proj_df: pd.DataFrame) -> None:
     xerr_hi = np.maximum(0, top15["Gold_2028_hi95"] - top15["Gold_2028_pred"])
     for i in range(len(top15)):
         ax.errorbar(top15.loc[i, "Gold_2028_pred"], y[i], xerr=[[xerr_lo.iloc[i]], [xerr_hi.iloc[i]]],
-                    fmt="o", color=colors[i], ecolor=colors[i], elinewidth=1.6, capsize=3.2, markersize=6)
-    ax.scatter(top15["Gold_2024"], y, marker="D", s=34, color=PALETTE["slate"], alpha=0.8, zorder=4, label="2024 Actual")
+                    fmt="o", color=colors[i], ecolor=colors[i], elinewidth=1.6, capsize=3.2, markersize=6, zorder=3)
+        if i >= len(top15) - 4:
+            ax.text(top15.loc[i, "Gold_2028_hi95"] + 1.2, y[i], f"{top15.loc[i, 'Gold_2028_pred']:.1f}",
+                    va="center", ha="left", fontsize=7.9, fontweight="bold", color=colors[i])
+    ax.scatter(top15["Gold_2024"], y, marker="D", s=34, color=PALETTE["slate"], alpha=0.82, zorder=4, label="2024 Actual")
     ax.scatter([], [], marker="o", color=PALETTE["amber"], label="2028 Pred (95% PI)")
     ax.scatter([], [], marker="o", color=PALETTE["crimson"], label="2028 Host (USA)")
     ax.set_yticks(y)
     ax.set_yticklabels(top15["NOC"], fontweight="bold")
     ax.set_xlabel("Gold Medals (Count)")
+    ax.set_xlim(-2, top15["Gold_2028_hi95"].max() * 1.12)
     ax.legend(loc="lower right", fontsize=8.6)
     ax.text(-0.12, 1.02, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
 
@@ -555,11 +628,15 @@ def plot_fig2_2028_projections(proj_df: pd.DataFrame) -> None:
     terr_hi = np.maximum(0, top15["Total_2028_hi95"] - top15["Total_2028_pred"])
     for i in range(len(top15)):
         ax2.errorbar(top15.loc[i, "Total_2028_pred"], y[i], xerr=[[terr_lo.iloc[i]], [terr_hi.iloc[i]]],
-                     fmt="o", color=colors2[i], ecolor=colors2[i], elinewidth=1.6, capsize=3.2, markersize=6)
-    ax2.scatter(top15["Total_2024"], y, marker="D", s=34, color=PALETTE["slate"], alpha=0.8, zorder=4, label="2024 Actual")
+                     fmt="o", color=colors2[i], ecolor=colors2[i], elinewidth=1.6, capsize=3.2, markersize=6, zorder=3)
+        if i >= len(top15) - 4:
+            ax2.text(top15.loc[i, "Total_2028_hi95"] + 2.2, y[i], f"{top15.loc[i, 'Total_2028_pred']:.1f}",
+                     va="center", ha="left", fontsize=7.9, fontweight="bold", color=colors2[i])
+    ax2.scatter(top15["Total_2024"], y, marker="D", s=34, color=PALETTE["slate"], alpha=0.82, zorder=4, label="2024 Actual")
     ax2.scatter([], [], marker="o", color=PALETTE["navy"], label="2028 Pred (95% PI)")
     ax2.scatter([], [], marker="o", color=PALETTE["crimson"], label="2028 Host (USA)")
     ax2.set_xlabel("Total Medals (Count)")
+    ax2.set_xlim(0, top15["Total_2028_hi95"].max() * 1.12)
     ax2.legend(loc="lower right", fontsize=8.6)
     ax2.text(-0.08, 1.02, "(b)", transform=ax2.transAxes, fontsize=11.5, fontweight="bold")
 
@@ -573,26 +650,35 @@ def plot_fig3_movers(proj_df: pd.DataFrame) -> None:
     down = proj_df[proj_df["Total_2024"] >= 3].sort_values("Delta_Total", ascending=True).head(8)
     combined = pd.concat([down, up], ignore_index=True).sort_values("Delta_Total", ascending=True).reset_index(drop=True)
 
-    fig, ax = plt.subplots(figsize=(9.5, 5.4))
+    fig, ax = plt.subplots(figsize=(9.8, 5.5))
     y = np.arange(len(combined))
+    xlim_min, xlim_max = combined["Delta_Total"].min() - 6.2, combined["Delta_Total"].max() + 7.0
+    ax.axvspan(xlim_min, 0, color="#FDF3F1", alpha=0.65, zorder=0)
+    ax.axvspan(0, xlim_max, color="#F0F9F7", alpha=0.65, zorder=0)
+    ax.axvline(0, color="#333333", linewidth=1.1)
+
     colors = [PALETTE["teal"] if d >= 0 else PALETTE["crimson"] for d in combined["Delta_Total"]]
-    ax.axvline(0, color="#333333", linewidth=1.0)
-    ax.hlines(y=y, xmin=0, xmax=combined["Delta_Total"], color=colors, linewidth=2.4, alpha=0.88)
-    ax.scatter(combined["Delta_Total"], y, color=colors, s=55, zorder=3)
+    ax.hlines(y=y, xmin=0, xmax=combined["Delta_Total"], color=colors, linewidth=2.5, alpha=0.90, zorder=2)
+    ax.scatter(combined["Delta_Total"], y, color=colors, s=58, zorder=3, edgecolors="white", linewidths=0.6)
 
     for i, row in combined.iterrows():
         d = row["Delta_Total"]
         p_txt = f"P={row['P_Improve_Total']:.0%}" if d >= 0 else f"P={row['P_Decline_Total']:.0%}"
         label_txt = f"{d:+.1f} ({p_txt})"
         ha = "left" if d >= 0 else "right"
-        offset = 0.45 if d >= 0 else -0.45
+        offset = 0.50 if d >= 0 else -0.50
         ax.text(d + offset, i, label_txt, va="center", ha=ha, fontsize=8.4, color=PALETTE["dark_text"])
+
+    ax.text(xlim_min + 0.8, len(combined) - 0.65, "Projected Decliners (Post-Host Reversion)",
+            fontsize=8.6, fontweight="bold", color=PALETTE["crimson"], va="top", ha="left")
+    ax.text(xlim_max - 0.8, 0.25, "Projected Rebounders (2028)",
+            fontsize=8.6, fontweight="bold", color=PALETTE["teal"], va="bottom", ha="right")
 
     ax.set_yticks(y)
     ax.set_yticklabels([f"{r['NOC']} ({r['Total_2024']}→{r['Total_2028_pred']:.1f})" for _, r in combined.iterrows()], fontweight="bold")
     ax.set_xlabel("Projected Total Medal Change (2028 vs. 2024)")
-    xlim_min, xlim_max = combined["Delta_Total"].min() - 5.5, combined["Delta_Total"].max() + 6.5
     ax.set_xlim(xlim_min, xlim_max)
+    ax.set_ylim(-0.7, len(combined) - 0.2)
     fig.tight_layout()
     save_fig(fig, "fig3_2024_vs_2028_movers.pdf")
 

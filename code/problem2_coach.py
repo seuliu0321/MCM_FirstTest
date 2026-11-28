@@ -353,6 +353,9 @@ def run_problem2_coach() -> dict:
                 "Avg_Athletes_20_24": round(r["avg_athletes"], 1),
                 "Avg_Medals_20_24": round(r["avg_medals"], 2),
                 "Headroom": round(r["Headroom"], 3),
+                "E_norm": round(float(r["E_norm"]), 4),
+                "A_norm": round(float(r["A_norm"]), 4),
+                "Gap_conv": round(float(r["Gap_conv"]), 4),
                 "CIOS": round(r["CIOS"], 4),
                 "Expected_Added_Total": round(exp_tot, 2),
                 "Added_Total_CI95_lo": round(max(0.1, exp_tot - 1.96 * delta_tot_se * pool_mult), 2),
@@ -396,49 +399,86 @@ def plot_fig7_scm_cases(cases: list[dict]) -> None:
         ax.axvline(c["t0"], color=PALETTE["amber"], linestyle=":", linewidth=2.0, label=f"Coach Onset ({c['t0']})")
         ax.fill_between(yrs, c["synthetic"], c["actual"], where=[y >= c["t0"] for y in yrs],
                         color=PALETTE["teal"], alpha=0.18, interpolate=True)
+        max_y = max(max(c["actual"]), max(c["synthetic"]))
+        if max_y <= 1.2:
+            ax.set_ylim(-0.08, 1.24)
+            ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+            box_loc = (0.03, 0.84)
+            leg_loc = "lower right" if idx == 2 else "lower left"
+        else:
+            ax.set_ylim(-0.35, max_y * 1.18)
+            box_loc = (0.03, 0.85)
+            leg_loc = "lower right"
         ax.set_ylabel("Medals Won")
         ax.set_xticks(yrs[::2] if len(yrs) > 9 else yrs)
         ax.tick_params(axis="x", rotation=25)
-        ax.text(0.03, 0.87, f"{panel_tags[idx]} {c['case']}\nATT = {c['att']:+.2f}/Games (p = {c['placebo_p']:.3f})",
-                transform=ax.transAxes, fontsize=8.5, fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.3", facecolor="#F5F7FA", edgecolor="#CBD2D9"))
-        ax.legend(loc="lower right", fontsize=7.8)
+        ax.text(box_loc[0], box_loc[1], f"{panel_tags[idx]} {c['case']}\nATT = {c['att']:+.2f}/Games (p = {c['placebo_p']:.3f})",
+                transform=ax.transAxes, fontsize=8.4, fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.3", facecolor="#F5F7FA", edgecolor="#CBD2D9", alpha=0.95))
+        ax.legend(loc=leg_loc, fontsize=7.8)
 
     fig.tight_layout()
     save_fig(fig, "fig7_great_coach_validation.pdf")
 
 
 def plot_fig8_did_and_recs(did_delta: float, placebo_deltas: list[float], rec_df: pd.DataFrame) -> None:
-    apply_mcm_style()
-    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.7))
+    from scipy.stats import gaussian_kde
+    from matplotlib.patches import Patch
 
-    # (a) Staggered DID Placebo Distribution
+    apply_mcm_style()
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.9), gridspec_kw={"width_ratios": [1.0, 1.15]})
+
+    # (a) Staggered DID Placebo Distribution + KDE
     ax = axes[0]
-    ax.hist(placebo_deltas, bins=22, color=PALETTE["light_blue"], edgecolor="#333333", alpha=0.85, density=True, label="200 Random Placebo Shifts")
+    ax.hist(placebo_deltas, bins=22, color=PALETTE["light_blue"], edgecolor="#333333", alpha=0.72, density=True, label="200 Random Placebo Shifts")
+    xs = np.linspace(min(placebo_deltas) - 0.15, max(placebo_deltas) + 0.25, 200)
+    kde = gaussian_kde(placebo_deltas)
+    ax.plot(xs, kde(xs), color=PALETTE["navy"], linewidth=1.8, label="Placebo Density (KDE)")
     ax.axvline(did_delta, color=PALETTE["crimson"], linewidth=2.3, linestyle="--", label=f"Observed DID ATT = {did_delta:+.2f}")
     ax.axvline(0.0, color="#333333", linewidth=1.0, linestyle=":")
+    ax.annotate(f"True ATT = {did_delta:+.2f}\n(p < $10^{{-68}}$, placebo p = 0.000)",
+                xy=(did_delta, 4.4), xytext=(did_delta - 0.85, 5.2),
+                arrowprops=dict(arrowstyle="->", color=PALETTE["crimson"], lw=1.3),
+                fontsize=8.3, fontweight="bold", color=PALETTE["crimson"],
+                bbox=dict(boxstyle="round,pad=0.28", facecolor="#FDF3F1", edgecolor=PALETTE["crimson"], alpha=0.95))
     ax.set_xlabel("Estimated Net Medal Effect per Games (DID ATT)")
     ax.set_ylabel("Density")
-    ax.legend(loc="upper left", fontsize=8.5)
+    ax.set_xlim(min(placebo_deltas) - 0.18, did_delta + 0.28)
+    ax.legend(loc="upper left", fontsize=8.1)
     ax.text(-0.12, 1.04, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
 
-    # (b) Three Countries Top 2 Recommended Sports
+    # (b) Three Countries Top 2 Recommended Sports (Stacked Gold + Non-Gold + 95% CI)
     ax2 = axes[1]
     sub = rec_df[rec_df["Rec_Rank"] <= 2].iloc[::-1].reset_index(drop=True)
     y = np.arange(len(sub))
     tier_colors = {"USA": PALETTE["navy"], "BRA": PALETTE["teal"], "IND": PALETTE["amber"]}
-    cols = [tier_colors[n] for n in sub["NOC"]]
+    non_gold_colors = {"USA": PALETTE["light_blue"], "BRA": "#88C9BF", "IND": "#F4D078"}
+    gold_vals = sub["Expected_Added_Gold"].values
+    other_vals = np.maximum(0.0, sub["Expected_Added_Total"].values - gold_vals)
+    cols_g = [tier_colors[n] for n in sub["NOC"]]
+    cols_o = [non_gold_colors[n] for n in sub["NOC"]]
+
     err_lo = np.maximum(0.0, sub["Expected_Added_Total"] - sub["Added_Total_CI95_lo"])
     err_hi = np.maximum(0.0, sub["Added_Total_CI95_hi"] - sub["Expected_Added_Total"])
-    ax2.barh(y, sub["Expected_Added_Total"], xerr=[err_lo, err_hi], color=cols, edgecolor="#333333",
-             linewidth=0.6, height=0.62, error_kw={"elinewidth": 1.3, "capsize": 3})
+    ax2.barh(y, gold_vals, color=cols_g, edgecolor="#333333", linewidth=0.6, height=0.60)
+    ax2.barh(y, other_vals, left=gold_vals, color=cols_o, edgecolor="#333333", linewidth=0.6, height=0.60, hatch="//")
+    ax2.errorbar(sub["Expected_Added_Total"], y, xerr=[err_lo, err_hi], fmt="none",
+                 ecolor="#1F2933", elinewidth=1.4, capsize=3.2, zorder=4)
     for i, r in sub.iterrows():
-        ax2.text(r["Added_Total_CI95_hi"] + 0.12, i, f"+{r['Expected_Added_Total']:.2f} (CIOS={r['CIOS']:.2f})",
-                 va="center", ha="left", fontsize=8.0, color=PALETTE["dark_text"])
+        ax2.text(r["Added_Total_CI95_hi"] + 0.09, i,
+                 f"+{r['Expected_Added_Total']:.2f} (+{r['Expected_Added_Gold']:.2f}G, CIOS={r['CIOS']:.2f})",
+                 va="center", ha="left", fontsize=7.9, color=PALETTE["dark_text"], fontweight="bold")
+    # Clean legend for Gold vs Silver/Bronze split
+    leg_handles = [
+        Patch(facecolor=PALETTE["slate"], edgecolor="#333333", label="Expected Gold Gain"),
+        Patch(facecolor=PALETTE["light_gray"], edgecolor="#333333", hatch="///", label="Expected Silver/Bronze Gain"),
+    ]
     ax2.set_yticks(y)
     ax2.set_yticklabels([f"{r['NOC']} - {r['Canonical_Sport']}" for _, r in sub.iterrows()], fontweight="bold", fontsize=8.8)
     ax2.set_xlabel("Expected Additional Medals per Games (95% CI)")
-    ax2.set_xlim(0, sub["Added_Total_CI95_hi"].max() * 1.45)
+    ax2.set_xlim(0, sub["Added_Total_CI95_hi"].max() * 1.66)
+    ax2.set_ylim(-0.6, len(sub) - 0.35)
+    ax2.legend(handles=leg_handles, loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=2, fontsize=8.1, frameon=True)
     ax2.text(-0.12, 1.04, "(b)", transform=ax2.transAxes, fontsize=11.5, fontweight="bold")
 
     fig.tight_layout()
