@@ -63,32 +63,32 @@
 };
 
 % Middle Three Modeling Pillars
-\node[pillar, draw=teal, fill=softteal, text width=4.8cm, below left=0.85cm and -4.95cm of clean] (p1) {
-    \textbf{\color{teal}\faChartLine\quad Problem 1: Forecasting} \\[4pt]
+\node[pillar, draw=teal, fill=softteal, text width=4.8cm, below left=1.22cm and -4.95cm of clean] (p1) {
+    \textbf{\color{teal}\faChartLine\quad P: Predictive Ensemble} \\[4pt]
     {\scriptsize
     \textbf{1A:} NB-GLM + RidgeCV + GBRT\\
-    {\color{slate}(SLSQP Weights + Conformal PI)}\\[3pt]
-    \textbf{1B:} Prior-Calibrated Hazard\\
-    {\color{slate}(Poisson--Binomial DP, $|\mathcal{Z}|=65$)}\\[3pt]
+    {\color{slate}(SLSQP + Conformal PI + Rank Odds)}\\[3pt]
+    \textbf{1B:} Exact TreeSHAP \& Hazard\\
+    {\color{slate}(Path-Dep.\ Attribution + 65 Zero-NOCs)}\\[3pt]
     \textbf{1C:} Two-Way FE SDE Model\\
     {\color{slate}(Event Elasticity $\hat{\beta}_1$, Host Lift $\hat{\beta}_2,\hat{\beta}_3$)}
     }
 };
 
 \node[pillar, draw=amber, fill=softamber, text width=4.8cm, right=0.55cm of p1] (p2) {
-    \textbf{\color{amber!90!black}\faUserTie\quad Problem 2: Great Coaches} \\[4pt]
+    \textbf{\color{amber!90!black}\faUserTie\quad O/D: Causal Coaches} \\[4pt]
     {\scriptsize
     \textbf{Stage 1:} De-Confounded Panel\\
     {\color{slate}(Control $T^{\text{other}}$ $\to$ 196 Welch $Z>2$)}\\[3pt]
-    \textbf{Stage 2:} Dual Causal Proof\\
-    {\color{slate}(SCM: Károlyi/Lang Ping + DID)}\\[3pt]
+    \textbf{Stage 2:} Triple Causal Proof\\
+    {\color{slate}(SCM + Event-Study + IPW-DID)}\\[3pt]
     \textbf{Stage 3:} CIOS Targeting\\
     {\color{slate}(USA, BRA, IND ROI Picks)}
     }
 };
 
 \node[pillar, draw=plum, fill=softplum, text width=4.8cm, right=0.55cm of p2] (p3) {
-    \textbf{\color{plum}\faCompass\quad Problem 3: NOC Strategy} \\[4pt]
+    \textbf{\color{plum}\faCompass\quad I/U/M: NOC Strategy} \\[4pt]
     {\scriptsize
     \textbf{Portfolio:} HHI vs.\ $V_c$ Matrix\\
     {\color{slate}(4 Structural Risk Quadrants)}\\[3pt]
@@ -99,34 +99,39 @@
     }
 };
 
-% Dashed Modeling Core Container
+% Dashed Modeling Core Container (extra top headroom via yshift on invisible anchor)
+\coordinate (core_top) at ([yshift=0.52cm]p2.north);
 \begin{scope}[on background layer]
     \node[rectangle, rounded corners=8pt, draw=slate!70, dashed, line width=1.0pt,
-          fill=panelbg, inner sep=10pt, fit=(p1)(p2)(p3),
-          label={[fill=white, text=navy, font=\sffamily\scriptsize\bfseries, anchor=west]north west:\;Coupled Modeling Architecture}] (core) {};
+          fill=panelbg, inner sep=10pt, fit=(p1)(p2)(p3)(core_top),
+          label={[fill=white, text=navy, font=\sffamily\scriptsize\bfseries, anchor=west, xshift=0.15cm]north west:PODIUM Coupled Modeling Framework}] (core) {};
 \end{scope}
 
 % Validation & Output
-\node[loopbox, draw=crimson, fill=softred, text width=7.3cm, below=0.75cm of p1.south east, xshift=0.25cm] (val) {
-    \textbf{\color{crimson}\faCheckCircle\quad Validation \& Multi-Dimensional Sensitivity} \\[2pt]
-    {\scriptsize Expanding-Window OOF CV (2012--2024) \quad$\bullet$\quad 200$\times$ Placebo Tests\\
-    2D $(\gamma \times \text{Window})$ Surface \quad$\bullet$\quad LA28 (+18) \& RUS/ROC Return Scenarios}
+\node[loopbox, draw=crimson, fill=softred, text width=7.3cm, below=0.82cm of p1.south east, xshift=0.25cm] (val) {
+    \textbf{\color{crimson}\faCheckCircle\quad Ablation, Benchmarks \& Sensitivity} \\[2pt]
+    {\scriptsize Expanding OOF CV vs.\ \mbox{Hurdle/Share} $\bullet$ 5-Group Ablation \& IPW\\
+    2D $(\gamma \times \text{Window})$ Surface $\bullet$ LA28 (+18) \& RUS/ROC Scenarios}
 };
 
 \node[loopbox, draw=navy, fill=navy, text=white, text width=7.3cm, right=0.6cm of val] (out) {
-    \textbf{\faTrophy\quad Actionable 2028 NOC Playbook} \\[2pt]
-    {\scriptsize Los Angeles 2028 Projections \& 95\% PI \quad$\bullet$\quad First-Medal Odds\\
-    Targeted Coaching Acquisitions \quad$\bullet$\quad 4-Pillar Resource Allocation}
+    \textbf{\faTrophy\quad Executive NOC Playbook (2028)} \\[2pt]
+    {\scriptsize Global Choropleth + Rank Odds $\bullet$ First-Medal Ice-Breakers\\
+    Targeted Coaching ROI Picks $\bullet$ 4-Pillar NOC Memorandum}
 };
 
 % Arrows
 \draw[arrow] (raw) -- (clean);
-\draw[arrow] (clean.south) -- ++(0,-0.25) -| (p1.north);
+\draw[arrow] (clean.south) -- ++(0,-0.20) -| ([xshift=-0.95cm]p1.north);
 \draw[arrow] (clean.south) -- (p2.north);
-\draw[arrow] (clean.south) -- ++(0,-0.25) -| (p3.north);
+\draw[arrow] (clean.south) -- ++(0,-0.20) -| ([xshift=0.45cm]p3.north);
 
 \draw[arrow] (p1.east) -- (p2.west);
 \draw[arrow] (p2.east) -- (p3.west);
+
+% Closed-loop coach shock feedback cleanly inside core headroom
+\draw[dasharrow, color=crimson] ([xshift=0.30cm]p2.north west) .. controls +(0,0.34) and +(0,0.34) .. ([xshift=-0.15cm]p1.north east)
+    node[midway, above=-1pt, font=\sffamily\tiny\bfseries, color=crimson, fill=panelbg, inner sep=1pt] {Coach Shock ($-0.102$ RMSE)};
 
 \draw[arrow] (p1.south) -- ++(0,-0.32) -| ([xshift=-1.6cm]val.north);
 \draw[arrow] (p2.south) -- ++(0,-0.32) -| (val.north);

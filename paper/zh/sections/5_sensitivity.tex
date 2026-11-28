@@ -26,11 +26,11 @@
   \end{tabular}}
 \end{table}
 
-在所有参数与窗口组合设定下（见图~\ref{fig:zh_fig10}a 所示 $4\times 4$ 联合响应曲面），总奖牌 OOF RMSE 稳定在 2.709--2.914 区间，2024 年预测区间覆盖率均维持在 94.12\%--97.55\%，三甲位次（美、中、英）保持完全不变。在情景拓展方面，若纳入 LA28 新增 18 项赛事（总计 347 项），美国总牌预测由 123.14 枚升至 133.63 枚，日本升至 53.03 枚，印度由 5.10 枚升至 6.98 枚；若假设俄罗斯代表团全额回归并分流 60 枚奖牌，美、中基准预测则对应微调至 116.05 与 83.08 枚。此外，将名帅阈值 $Z$ 依次收紧至 2.0、2.5 与 3.0 后，DID 效应稳健升至 +1.93、+2.16 与 +2.46 枚/届（均 $p<10^{-42}$）。
+在所有参数与窗口组合设定下（图~\ref{fig:zh_fig10}a），总奖牌 OOF RMSE 稳定在 2.709--2.914 区间，覆盖率均维持在 94.12\%--97.55\%，三甲位次（美、中、英）保持完全不变。五组特征消融实验（图~\ref{fig:zh_fig10}b）验证了特征体系的层级必要性：剔除历史 EMA 与滞后特征造成最大退化（$\Delta\text{RMSE}=\mathbf{+0.399}$，升至 3.215），其次依次为三阶段东道主标记（+0.193）、动量与波动率（+0.140）、参赛规模与广度（+0.060）及设项曝光（+0.019）；相反，将问题二滞后名帅信号回灌至问题一（\textbf{Closed-Loop PODIUM}）使总 RMSE 再降 \textbf{0.102} 至 \textbf{2.715}。情景对比（图~\ref{fig:zh_fig10}c）显示，纳入 LA28 新增 18 项（总 347 项）后美国升至 \textbf{133.63}（日本 53.03、印度 6.98）；而名帅阈值由 $Z\ge 2.0$ 收紧至 $3.0$（图~\ref{fig:zh_fig10}d）时 DID 效应单调升至 \textbf{+2.46} 枚/届。
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{../../../figures/fig10_sensitivity_analysis.pdf}
-  \caption{二维 $(\gamma \times \text{训练窗口})$ 联合灵敏度响应面（a）、2028 情景对比（b）与名帅阈值稳健性（c）}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig10_sensitivity_analysis.pdf}
+  \caption{二维 $(\gamma \times \text{训练窗口})$ 响应面（a）、五组特征消融与闭环名帅增益（b）、2028 情景对比（c）与名帅阈值稳健性（d）}
   \label{fig:zh_fig10}
 \end{figure}

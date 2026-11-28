@@ -1,11 +1,11 @@
 \section{结果分析与模型求解}
 
 \subsection{问题一 1A：模型回测精度与 2028 洛杉矶奖牌榜预测}
-在 2012、2016、2020 与 2024 四届时间滚动验证集上，三个基模型及 SLSQP 凸集成模型的表现汇总于表~\ref{tab:zh_backtest}。优化求得的集成权重分别为 $\mathbf{w}_{\text{Gold}}=(0.0494, 0.4829, 0.4677)$ 与 $\mathbf{w}_{\text{Total}}=(0.0747, 0.4766, 0.4488)$，集成模型全面优于任一单一学习器，金牌样本外 RMSE 降至 1.498（$R^2=0.909$），总奖牌样本外 RMSE 降至 2.816（$R^2=0.956$）。
+在 2012、2016、2020 与 2024 四届时间滚动验证集上，三个基模型、两类结构对比基准、\textbf{PODIUM SLSQP 凸集成}及\textbf{闭环名帅反馈}拓展的表现汇总于表~\ref{tab:zh_backtest}。集成权重分别为 $\mathbf{w}_{\text{Gold}}=(0.0494, 0.4829, 0.4677)$ 与 $\mathbf{w}_{\text{Total}}=(0.0747, 0.4766, 0.4488)$，金牌样本外 RMSE 降至 1.498（$R^2=0.909$），总奖牌样本外 RMSE 降至 2.816（$R^2=0.956$），显著优于两阶段跨栏（RMSE 3.031）与份额守恒模型（RMSE 3.215）；叠加问题二滞后名帅信号后，总奖牌 RMSE 进一步优化至 \textbf{2.715}（$\Delta=-0.102, R^2=0.959$）。
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \caption{2012--2024 年时间滚动样本外回测误差对比}
+  \caption{2012--2024 年时间滚动样本外回测误差与基准对比}
   \label{tab:zh_backtest}
   \small
   \begin{tabular}{llccccc}
@@ -16,27 +16,37 @@
       & M1: 负二项 GLM & 0.0494 & 1.07 & 3.35 & 0.545 & 0.659 \\
       & M2: 岭回归 RidgeCV & 0.4829 & 0.72 & 1.57 & 0.900 & 0.674 \\
       & M3: 梯度提升树 GBRT & 0.4677 & 0.68 & 1.61 & 0.895 & 0.682 \\
-      & \textbf{SLSQP 凸集成} & \textbf{1.0000} & \textbf{0.672} & \textbf{1.498} & \textbf{0.909} & \textbf{0.677} \\
+      & \textbf{PODIUM SLSQP 凸集成} & \textbf{1.0000} & \textbf{0.672} & \textbf{1.498} & \textbf{0.909} & \textbf{0.677} \\
     \midrule
-    \multirow{4}{*}{总奖牌（Total）}
+    \multirow{7}{*}{总奖牌（Total）}
+      & 对比基准：份额守恒模型 & --- & 1.612 & 3.215 & 0.943 & 0.748 \\
+      & 对比基准：两阶段跨栏模型 & --- & 1.545 & 3.031 & 0.949 & \textbf{0.792} \\
       & M1: 负二项 GLM & 0.0747 & 2.29 & 7.38 & 0.699 & 0.761 \\
       & M2: 岭回归 RidgeCV & 0.4766 & 1.54 & 3.02 & 0.950 & 0.774 \\
       & M3: 梯度提升树 GBRT & 0.4488 & 1.51 & 3.06 & 0.948 & 0.780 \\
-      & \textbf{SLSQP 凸集成} & \textbf{1.0000} & \textbf{1.463} & \textbf{2.816} & \textbf{0.956} & \textbf{0.779} \\
+      & \textbf{PODIUM SLSQP 凸集成} & \textbf{1.0000} & \textbf{1.463} & \textbf{2.816} & \textbf{0.956} & 0.779 \\
+      & \textbf{+ 闭环名帅冲击特征} & \textbf{1.0000} & \textbf{1.396} & \textbf{2.715} & \textbf{0.959} & 0.776 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-异方差共形自助区间（$\hat{a}=0.15, \hat{b}_{\text{Gold}}=1.671, \hat{b}_{\text{Total}}=1.839$）在 2024 巴黎留出集上的实证覆盖率分别达到 \textbf{93.14\%}（金牌平均宽度 2.75 枚）与 \textbf{94.61\%}（总牌平均宽度 6.02 枚），紧贴 95\% 理论名义水平。图~\ref{fig:zh_fig1} 展示了巴黎届次预测值与真实值的贴合程度及各模型误差对比。
+异方差共形自助区间（$\hat{a}=0.15, \hat{b}_{\text{Gold}}=1.671, \hat{b}_{\text{Total}}=1.839$）在 2024 巴黎留出集上的实证覆盖率达到 \textbf{93.14\%} 与 \textbf{94.61\%}（图~\ref{fig:zh_fig1}）。
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.94\textwidth]{../../../figures/fig1_backtest_performance.pdf}
+  \includegraphics[width=0.88\textwidth]{../../../figures/fig1_backtest_performance.pdf}
   \caption{2024 样本外预测校准及 0--36 牌局部放大（a）与各模型 RMSE 降幅对比（b）}
   \label{fig:zh_fig1}
 \end{figure}
 
-利用 1988--2024 全窗口重训练并在 329 项全球守恒约束下外推至 2028 年洛杉矶奥运会，Top 10 代表团预测结果见表~\ref{tab:zh_proj2028} 与图~\ref{fig:zh_fig2}。受东道主主场动员推动，美国金牌预期由 40 枚跃升至 \textbf{51.09 枚}（95\% 区间 $[36.34, 70.68]$），总奖牌达 \textbf{123.14 枚}（$[99.47, 160.30]$）；中国预计以 34.64 金、88.16 总牌位居次席；英国预计以 19.39 金重返金牌榜第三。
+利用 1988--2024 全窗口重训练并在 329 项全球守恒约束下外推至 2028 年，全局空间格局呈现鲜明的\textbf{“主场爆发 vs.\ 赛后回潮（Boom vs.\ Hangover）”}与\textbf{“破冰前沿（Ice-Breaking Frontier）”}双重视角（图~\ref{fig:zh_world_map}、表~\ref{tab:zh_proj2028}、图~\ref{fig:zh_fig2}）：东道主美国金牌由 40 跃升至 \textbf{51.09 金}（$+11.09$），总牌 \textbf{123.14 枚}（$[99.47, 160.30]$，榜首概率 $P(\#1)=\mathbf{96.9\%}$）；中国以 34.64 金 / 88.16 总牌紧随其后（$P(\text{Top 3})=\mathbf{99.7\%}$）；英国（59.06，$P(\text{Top 3})=52.4\%$，$P(\text{Top 5})=96.5\%$）与澳大利亚（55.43，$P(\text{Top 3})=25.9\%$，$P(\text{Top 5})=91.3\%$）展开领奖台第三之争，而日本（48.53，$P(\text{Top 5})=55.2\%$）将反超退出主场的法国（45.70，$P(\text{Top 5})=29.1\%$）。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig_world_map_2028.pdf}
+  \caption{2028 年全球奖牌增减空间分布（美/德上升 vs.\ 法回调）及 65 个零奖牌主权国“破冰前沿”（黎巴嫩、安哥拉）}
+  \label{fig:zh_world_map}
+\end{figure}
 
 \begin{table}[H]
   \centering
@@ -61,20 +71,27 @@
   \end{tabular}}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.94\textwidth]{../../../figures/fig2_2028_medal_projections.pdf}
-  \caption{2028 年 Top 15 代表团金牌（a）与总奖牌（b）预测及 95\% 区间}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig2_2028_medal_projections.pdf}
+  \caption{嵌入国旗标识的 2028 年 Top 15 总奖牌预测与 95\% 区间（a）及 2000 次自助采样后验山脊密度与位次概率（b）}
   \label{fig:zh_fig2}
 \end{figure}
 
-对比 2024 年实际榜单，图~\ref{fig:zh_fig3} 刻画了预期奖牌升降最显著的代表团：德国（\textbf{+6.57}，$P_{\text{imp}}=88.35\%$）、捷克（+3.99，94.65\%）、日本（+3.53，57.05\%）、加拿大（+3.28，66.95\%）与哈萨克斯坦（+2.70，85.50\%）呈现明显反弹；美国则在金牌榜贡献最大增幅（+11.09 金）。相反，法国因退出东道主周期而出现最大回调（\textbf{-18.30}，$P_{\text{dec}}=96.80\%$），韩国（-6.45）、英国（-5.94）、吉尔吉斯斯坦（-4.66）与厄瓜多尔（-3.14）亦预计小幅回落。
+对比 2024 年实际榜单，图~\ref{fig:zh_fig3} 刻画了预期奖牌升降最显著的代表团：德国（\textbf{+6.57}，$P_{\text{imp}}=88.35\%$）、捷克（+3.99）、日本（+3.53）、加拿大（+3.28）与哈萨克斯坦（+2.70）呈现反弹，而法国退出主场后将回调 \textbf{-18.30 枚}（$P_{\text{dec}}=96.80\%$）。精确 TreeSHAP 归因（图~\ref{fig:zh_shap}）揭示了全局主导顺序（\texttt{total\_ema} Mean $|\text{SHAP}|=3.523$、\texttt{gold\_ema} $1.321$、历史夺牌频率 $0.703$）及美法分化根源：除历史基础差距外（$+94.5$ vs.\ $+35.3$），美国受益于当届东道主身份（$+5.72$）与 LA28 设项曝光度（$+1.62$，合力 $+7.34$），法国两项则均转为负向（$-0.25$ 与 $-0.53$，合力 $-0.78$）。
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.86\textwidth]{../../../figures/fig3_2024_vs_2028_movers.pdf}
+  \includegraphics[width=0.84\textwidth]{../../../figures/fig3_2024_vs_2028_movers.pdf}
   \caption{2028 年较 2024 年总奖牌预期上升与下降前八代表团}
   \label{fig:zh_fig3}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{../../../figures/fig_shap_explainability.pdf}
+  \caption{Lundberg 精确 TreeSHAP 全局特征重要度与蜂群图（a）及 2028 年美国东道主跃升 vs.\ 法国退潮归因分解（b）}
+  \label{fig:zh_shap}
 \end{figure}
 
 \subsection{问题一 1B：零奖牌国家首牌突破分布与赔率}
@@ -145,11 +162,11 @@
 \end{figure}
 
 \subsection{问题二：“名帅效应”验证、量化与三国投资建议}
-去混杂残差筛查共捕获 196 个非东道主显著断点，精准识别了日本摔跤 2004（$Z=8.92$）、古巴摔跤 1988（$Z=8.78$）与英国自行车 2008（+9.67 牌）等知名跃升。合成控制法对卡罗利与郎平四个历史真值周期均给出正向处理效应（表~\ref{tab:zh_scm}、图~\ref{fig:zh_fig7}），其中美国女子体操 +4.606 牌/届通过空间安慰剂检验（$p=0.0526$）。全样本 Staggered DID 测得名帅效应平均每届带来 \textbf{+1.926 枚总奖牌}（95\% CI $[1.712, 2.140]$，$p=1.14\times 10^{-69}$）与 \textbf{+0.676 枚金牌}（200 次随机置换 $p=0.000$）。
+去混杂残差筛查共捕获 196 个非东道主显著断点。合成控制法对卡罗利与郎平四个历史真值周期均给出正向处理效应（表~\ref{tab:zh_scm}、图~\ref{fig:zh_fig7}），其中美国女子体操 +4.606 牌/届通过空间安慰剂检验（$p=0.0526$）。全样本动态事件研究（图~\ref{fig:zh_fig8}a）表明，名帅聘任前存在轻度下滑前兆（$\tau=-3: -0.381, \tau=-2: -0.243$ 相对 $t_0-4$，联合前趋势 $p=0.0040$），而在介入当届即刻爆发 \textbf{+2.446 枚}（$p=3.2\times 10^{-101}$）并于 $t_0+4$ 延续至 \textbf{+2.534 枚}、$t_0+8$ 保持 +1.314 枚。Staggered DID 测得总奖牌净增量 \textbf{+1.926 枚/届}（200 次置换 $p=0.000$）；在通过 IPW 将最大协变量标准差由 $1.40$ 压低至 $0.72$ 后（图~\ref{fig:zh_fig8}b），\textbf{IPW-DID} 仍稳健验证 \textbf{+1.616 枚总奖牌}（$p=5.99\times 10^{-89}$）与 \textbf{+0.543 枚金牌}（$p=1.62\times 10^{-29}$）。
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \caption{名帅案例合成控制法真值验证与全样本 DID 效应估计}
+  \caption{名帅案例合成控制法真值验证、Staggered DID 与 IPW-DID 效应估计}
   \label{tab:zh_scm}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{lccccc}
@@ -163,20 +180,22 @@
     \midrule
     Staggered DID：大项总奖牌 & 196 事件 & \textbf{+1.926} & (0.109) & [1.712, 2.140] & $1.14 \times 10^{-69}$ \\
     Staggered DID：大项金牌 & 196 事件 & \textbf{+0.676} & (0.064) & [0.550, 0.802] & $7.00 \times 10^{-26}$ \\
+    IPW 平衡 DID：大项总奖牌 & 196 事件 & \textbf{+1.616} & (0.081) & [1.458, 1.774] & $5.99 \times 10^{-89}$ \\
+    IPW 平衡 DID：大项金牌 & 196 事件 & \textbf{+0.543} & (0.048) & [0.449, 0.638] & $1.62 \times 10^{-29}$ \\
     \bottomrule
   \end{tabular}}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.92\textwidth]{../../../figures/fig7_great_coach_validation.pdf}
+  \includegraphics[width=0.88\textwidth]{../../../figures/fig7_great_coach_validation.pdf}
   \caption{卡罗利（a, b）与郎平（c, d）执教周期合成控制反事实对比}
   \label{fig:zh_fig7}
 \end{figure}
 
-基于 CIOS 评分对美、巴、印三国的引帅投资推荐如表~\ref{tab:zh_rec} 与图~\ref{fig:zh_fig8} 所示：2028 东道主美国应在人均投入产出偏低的赛艇（39.5 人仅获 1.0 牌，预期 \textbf{+1.42}）与柔道（+1.58）引入顶级教练；巴西首选田径（+1.79）与水上（+1.50）；印度则应在田径（+1.84）与射击（+1.30）加码名帅引进。
+基于 CIOS 评分对美、巴、印三国“唤醒沉睡巨人（Awakening Sleeping Giants）”的精准引帅建议如表~\ref{tab:zh_rec} 与图~\ref{fig:zh_fig8}c 所示：2028 东道主美国应在赛艇（39.5 人仅获 1.0 牌，预期 \textbf{+1.42}）与柔道（+1.58）引入顶级教练；巴西首选田径（+1.79）与水上（+1.50）；印度则应在田径（+1.84）与射击（+1.30）加码名帅引进。
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
   \caption{美国、巴西、印度三国名帅定向投资推荐及预期收益}
   \label{tab:zh_rec}
@@ -195,10 +214,10 @@
   \end{tabular}}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{../../../figures/fig8_coach_effect_and_recommendations.pdf}
-  \caption{DID 安慰剂分布检验（a）与三国推荐项目金/银铜牌预期增量分解（b）}
+  \includegraphics[width=0.94\textwidth]{../../../figures/fig8_coach_effect_and_recommendations.pdf}
+  \caption{动态事件研究轨迹（a）、200 次随机置换与 IPW 平衡稳健性（b）及三国推荐项目金/银铜预期增量（c）}
   \label{fig:zh_fig8}
 \end{figure}
 

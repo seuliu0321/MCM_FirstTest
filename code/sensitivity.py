@@ -150,12 +150,13 @@ def run_sensitivity_suite() -> dict:
 
 def plot_fig10_sensitivity(grid_df: pd.DataFrame, scen_df: pd.DataFrame, coach_sens_df: pd.DataFrame) -> None:
     from scipy.ndimage import zoom
+    from matplotlib.patches import Rectangle
 
     apply_mcm_style()
-    fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.5), gridspec_kw={"width_ratios": [1.18, 1.05, 0.95]})
+    fig, axes = plt.subplots(2, 2, figsize=(12.8, 7.6))
 
     # (a) 2D Continuous Joint Parameter Sensitivity Surface (Decay gamma x Train Window)
-    ax = axes[0]
+    ax = axes[0, 0]
     piv = grid_df.pivot(index="start_year", columns="gamma", values="Total_OOF_RMSE")
     piv_usa = grid_df.pivot(index="start_year", columns="gamma", values="USA_2028_Total")
     z_mat = piv.values
@@ -168,7 +169,7 @@ def plot_fig10_sensitivity(grid_df: pd.DataFrame, scen_df: pd.DataFrame, coach_s
     xs_s = np.linspace(-0.5, len(piv.columns) - 0.5, z_smooth.shape[1])
     ys_s = np.linspace(-0.5, len(piv.index) - 0.5, z_smooth.shape[0])
     cs = ax.contour(xs_s, ys_s, z_smooth, levels=6, colors="#1F2933", linewidths=0.7, alpha=0.55)
-    ax.clabel(cs, inline=True, fontsize=6.8, fmt="%.2f")
+    ax.clabel(cs, inline=True, fontsize=7.0, fmt="%.2f")
 
     for i, sy in enumerate(piv.index):
         for j, g in enumerate(piv.columns):
@@ -177,50 +178,78 @@ def plot_fig10_sensitivity(grid_df: pd.DataFrame, scen_df: pd.DataFrame, coach_s
             is_base = (sy == 1988 and abs(g - 0.65) < 1e-6)
             tcol = "white" if val < 2.84 else "#1F2933"
             ax.text(j, i, f"{val:.2f}\n({usa_v:.0f})", ha="center", va="center",
-                    fontsize=7.3, fontweight="bold" if is_base else "normal", color=tcol, zorder=6)
+                    fontsize=7.6, fontweight="bold" if is_base else "normal", color=tcol, zorder=6)
             if is_base:
-                from matplotlib.patches import Rectangle
                 ax.add_patch(Rectangle((j - 0.44, i - 0.40), 0.88, 0.80,
-                                       facecolor="none", edgecolor=PALETTE["amber"], linewidth=2.2, zorder=5))
+                                       facecolor="none", edgecolor=PALETTE["amber"], linewidth=2.3, zorder=5))
 
-    cbar = fig.colorbar(im, ax=ax, fraction=0.042, pad=0.03)
-    cbar.set_label("Total OOF RMSE", fontsize=8.4)
-    cbar.ax.tick_params(labelsize=7.6)
+    cbar = fig.colorbar(im, ax=ax, fraction=0.040, pad=0.03)
+    cbar.set_label("Total OOF RMSE", fontsize=8.5)
+    cbar.ax.tick_params(labelsize=7.8)
     ax.set_xticks(np.arange(len(piv.columns)))
-    ax.set_xticklabels([rf"$\gamma={g:.2f}$" for g in piv.columns], fontsize=8.4)
+    ax.set_xticklabels([rf"$\gamma={g:.2f}$" for g in piv.columns], fontsize=8.6)
     ax.set_yticks(np.arange(len(piv.index)))
-    ax.set_yticklabels([f"{sy}–24" for sy in piv.index], fontsize=8.4, fontweight="bold")
+    ax.set_yticklabels([f"{sy}–24" for sy in piv.index], fontsize=8.6, fontweight="bold")
     ax.set_xlabel("Temporal Decay Parameter")
     ax.set_ylabel("Training Window")
-    ax.set_title("Joint RMSE (USA 2028 Total)", fontsize=9.2, fontweight="bold", pad=6)
+    ax.set_title("Joint RMSE Surface (USA 2028 Total)", fontsize=9.5, fontweight="bold", pad=6)
     ax.grid(False)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
-    ax.text(-0.18, 1.05, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
+    ax.text(-0.14, 1.05, "(a)", transform=ax.transAxes, fontsize=11.5, fontweight="bold")
 
-    # (b) 2028 Scenario Comparison for Top 6 NOCs
-    ax2 = axes[1]
+    # (b) 5-Group Feature Ablation & Closed-Loop Coach Feedback (Delta RMSE)
+    ax_abl = axes[0, 1]
+    abl_path = RESULTS_DIR / "p5_ablation_study.csv"
+    cl_path = RESULTS_DIR / "p1_closed_loop_ablation.csv"
+    if abl_path.exists() and cl_path.exists():
+        abl_df = pd.read_csv(abl_path)
+        cl_df = pd.read_csv(cl_path)
+        cl_row = cl_df[cl_df["Setting"].str.contains("Closed-Loop")].iloc[0]
+        combined = pd.concat([
+            pd.DataFrame([{"Label": "+ Lagged Coach Shock\n(Closed-Loop)", "Delta_RMSE": float(cl_row["Delta_RMSE"])}]),
+            abl_df.rename(columns={"Ablation": "Label"})[["Label", "Delta_RMSE"]].iloc[::-1],
+        ], ignore_index=True)
+        y_abl = np.arange(len(combined))
+        cols_abl = [PALETTE["teal"] if d < 0 else PALETTE["crimson"] for d in combined["Delta_RMSE"]]
+        ax_abl.axvline(0, color="#333333", linewidth=1.1)
+        ax_abl.barh(y_abl, combined["Delta_RMSE"], height=0.58, color=cols_abl, edgecolor="#333333", linewidth=0.6, alpha=0.88)
+        for i, r in combined.iterrows():
+            d = r["Delta_RMSE"]
+            ha = "right" if d < 0 else "left"
+            off = -0.012 if d < 0 else 0.012
+            ax_abl.text(d + off, i, f"{d:+.3f}", va="center", ha=ha, fontsize=8.2, fontweight="bold",
+                        color=PALETTE["teal"] if d < 0 else PALETTE["crimson"])
+        ax_abl.set_yticks(y_abl)
+        ax_abl.set_yticklabels(combined["Label"], fontsize=8.4, fontweight="bold")
+        ax_abl.set_xlabel(r"Change in Total OOF RMSE ($\Delta$RMSE vs. Baseline 2.816)")
+        ax_abl.set_xlim(-0.18, combined["Delta_RMSE"].max() + 0.11)
+        ax_abl.set_title("Feature Ablation & Closed-Loop Coach Gain", fontsize=9.5, fontweight="bold", pad=6)
+    ax_abl.text(-0.14, 1.05, "(b)", transform=ax_abl.transAxes, fontsize=11.5, fontweight="bold")
+
+    # (c) 2028 Scenario Comparison for Top 6 NOCs
+    ax2 = axes[1, 0]
     top6 = scen_df.head(6)
     x = np.arange(len(top6))
     w = 0.26
     ax2.bar(x - w, top6["Baseline_329"], width=w, color=PALETTE["navy"], edgecolor="#333333", linewidth=0.4, label="Baseline (329)")
     ax2.bar(x, top6["LA28_Expansion_347"], width=w, color=PALETTE["teal"], edgecolor="#333333", linewidth=0.4, label="LA28 +18 Events")
     ax2.bar(x + w, top6["RUS_Return_Scenario"], width=w, color=PALETTE["crimson"], edgecolor="#333333", linewidth=0.4, label="RUS/ROC Return")
-    # Crisp delta callouts for USA without touching adjacent bars
     usa_r = top6[top6["NOC"] == "USA"].iloc[0]
     ax2.text(0, usa_r["LA28_Expansion_347"] + 2.5, f"+{usa_r['LA28_Expansion_347'] - usa_r['Baseline_329']:.1f}",
-             ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=PALETTE["teal"])
+             ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=PALETTE["teal"])
     ax2.text(0 + w + 0.05, usa_r["RUS_Return_Scenario"] + 2.5, f"{usa_r['RUS_Return_Scenario'] - usa_r['Baseline_329']:.1f}",
-             ha="left", va="bottom", fontsize=7.6, fontweight="bold", color=PALETTE["crimson"])
+             ha="left", va="bottom", fontsize=7.9, fontweight="bold", color=PALETTE["crimson"])
     ax2.set_xticks(x)
     ax2.set_xticklabels(top6["NOC"], fontweight="bold")
     ax2.set_ylabel("Projected 2028 Total Medals")
     ax2.set_ylim(0, top6["LA28_Expansion_347"].max() * 1.15)
-    ax2.legend(loc="upper right", fontsize=7.8)
-    ax2.text(-0.14, 1.05, "(b)", transform=ax2.transAxes, fontsize=11.5, fontweight="bold")
+    ax2.set_title("2028 Programme & Geopolitical Scenarios", fontsize=9.5, fontweight="bold", pad=6)
+    ax2.legend(loc="upper right", fontsize=8.0)
+    ax2.text(-0.14, 1.05, "(c)", transform=ax2.transAxes, fontsize=11.5, fontweight="bold")
 
-    # (c) Great Coach Z-threshold ATT Stability with 95% CI Ribbon
-    ax3 = axes[2]
+    # (d) Great Coach Z-threshold ATT Stability with 95% CI Ribbon
+    ax3 = axes[1, 1]
     xc = np.arange(len(coach_sens_df))
     y_att = coach_sens_df["DID_Total_ATT"].values
     y_err = 1.96 * coach_sens_df["Std_Err"].values
@@ -229,15 +258,16 @@ def plot_fig10_sensitivity(grid_df: pd.DataFrame, scen_df: pd.DataFrame, coach_s
                  elinewidth=2.0, capsize=4.5, markersize=6.5, label="DID Estimate")
     for i, r in coach_sens_df.iterrows():
         ax3.text(i, r["DID_Total_ATT"] + 1.96 * r["Std_Err"] + 0.08, f"n={int(r['N_Events'])}\n+{r['DID_Total_ATT']:.2f}",
-                 ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+                 ha="center", va="bottom", fontsize=8.2, fontweight="bold")
     ax3.set_xticks(xc)
     ax3.set_xticklabels([rf"$Z \geq {z:.1f}$" for z in coach_sens_df["Z_Threshold"]], fontweight="bold")
     ax3.set_xlabel("Breakpoint Detection Threshold")
     ax3.set_ylabel("Estimated Coach ATT (Medals/Games)")
     ax3.set_xlim(-0.3, 2.3)
     ax3.set_ylim(0, max(y_att + y_err) * 1.26)
-    ax3.legend(loc="lower right", fontsize=7.8)
-    ax3.text(-0.16, 1.05, "(c)", transform=ax3.transAxes, fontsize=11.5, fontweight="bold")
+    ax3.set_title("Coach Breakpoint Threshold Stability", fontsize=9.5, fontweight="bold", pad=6)
+    ax3.legend(loc="lower right", fontsize=8.0)
+    ax3.text(-0.14, 1.05, "(d)", transform=ax3.transAxes, fontsize=11.5, fontweight="bold")
 
     fig.tight_layout()
     save_fig(fig, "fig10_sensitivity_analysis.pdf")

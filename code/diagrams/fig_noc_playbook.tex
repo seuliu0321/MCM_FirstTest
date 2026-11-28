@@ -1,4 +1,4 @@
-\documentclass[tikz,border=6pt]{standalone}
+\documentclass[border=6pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage{fontspec}
 \usepackage{fontawesome5}
@@ -7,6 +7,10 @@
 
 \setmainfont{Arial}
 \setsansfont{Arial}
+
+% Pre-compile clean pure-TikZ miniature flags into saveboxes (prevents nested-tikzpicture style leakage)
+\newsavebox{\flagGBR}\newsavebox{\flagKOR}\newsavebox{\flagGRE}
+\newsavebox{\flagUSA}\newsavebox{\flagBRA}\newsavebox{\flagIND}
 
 \definecolor{navy}{HTML}{1B365D}
 \definecolor{teal}{HTML}{2A9D8F}
@@ -21,6 +25,51 @@
 \definecolor{softplum}{HTML}{F3EFF6}
 
 \begin{document}
+\savebox{\flagGBR}{\begin{tikzpicture}[x=3.4mm,y=2.1mm,baseline=-0.3mm]
+  \clip (0,0) rectangle (1,1);
+  \fill[blue!75!black] (0,0) rectangle (1,1);
+  \draw[white,line width=0.55pt] (0,0)--(1,1) (0,1)--(1,0);
+  \fill[white] (0,0.36) rectangle (1,0.64) (0.38,0) rectangle (0.62,1);
+  \fill[red!80!black] (0,0.43) rectangle (1,0.57) (0.43,0) rectangle (0.57,1);
+  \draw[black!60,line width=0.2pt] (0,0) rectangle (1,1);
+\end{tikzpicture}}%
+\savebox{\flagKOR}{\begin{tikzpicture}[x=3.4mm,y=2.1mm,baseline=-0.3mm]
+  \clip (0,0) rectangle (1,1);
+  \fill[white] (0,0) rectangle (1,1);
+  \fill[red!80!black] (0.5,0.5) circle[radius=0.26];
+  \fill[blue!75!black] (0.24,0.5) arc[start angle=180,end angle=360,radius=0.26] -- cycle;
+  \draw[black!60,line width=0.2pt] (0,0) rectangle (1,1);
+\end{tikzpicture}}%
+\savebox{\flagGRE}{\begin{tikzpicture}[x=3.4mm,y=2.1mm,baseline=-0.3mm]
+  \clip (0,0) rectangle (1,1);
+  \fill[blue!75!black] (0,0) rectangle (1,1);
+  \fill[white] (0,0.2) rectangle (1,0.38) (0,0.6) rectangle (1,0.78);
+  \fill[blue!75!black] (0,0.45) rectangle (0.45,1);
+  \fill[white] (0,0.66) rectangle (0.45,0.79) (0.17,0.45) rectangle (0.28,1);
+  \draw[black!60,line width=0.2pt] (0,0) rectangle (1,1);
+\end{tikzpicture}}%
+\savebox{\flagUSA}{\begin{tikzpicture}[x=3.4mm,y=2.1mm,baseline=-0.3mm]
+  \clip (0,0) rectangle (1,1);
+  \fill[red!75!black] (0,0) rectangle (1,1);
+  \fill[white] (0,0.18) rectangle (1,0.34) (0,0.50) rectangle (1,0.66) (0,0.82) rectangle (1,0.92);
+  \fill[blue!70!black] (0,0.46) rectangle (0.46,1);
+  \draw[black!60,line width=0.2pt] (0,0) rectangle (1,1);
+\end{tikzpicture}}%
+\savebox{\flagBRA}{\begin{tikzpicture}[x=3.4mm,y=2.1mm,baseline=-0.3mm]
+  \clip (0,0) rectangle (1,1);
+  \fill[green!60!black] (0,0) rectangle (1,1);
+  \fill[yellow!85!orange] (0.5,0.14)--(0.88,0.5)--(0.5,0.86)--(0.12,0.5)--cycle;
+  \fill[blue!75!black] (0.5,0.5) circle[radius=0.18];
+  \draw[black!60,line width=0.2pt] (0,0) rectangle (1,1);
+\end{tikzpicture}}%
+\savebox{\flagIND}{\begin{tikzpicture}[x=3.4mm,y=2.1mm,baseline=-0.3mm]
+  \clip (0,0) rectangle (1,1);
+  \fill[orange!85!red] (0,0.67) rectangle (1,1);
+  \fill[white] (0,0.33) rectangle (1,0.67);
+  \fill[green!55!black] (0,0) rectangle (1,0.33);
+  \draw[blue!70!black,line width=0.35pt] (0.5,0.5) circle[radius=0.12];
+  \draw[black!60,line width=0.2pt] (0,0) rectangle (1,1);
+\end{tikzpicture}}%
 \begin{tikzpicture}[
     font=\sffamily\small,
     card/.style={
@@ -40,7 +89,7 @@
     {\scriptsize
     \textbf{Diagnosis:} Single-sport dependence or high programme churn exposes medal tables to IOC event cuts (e.g., Weightlifting $15\to 10$).\\[3pt]
     \textbf{Action Rule:} Maintain broad multi-sport bases ($\text{HHI} < 0.15$) and hedge volatile disciplines ($V_c < 0.07$).\\[5pt]
-    \fcolorbox{teal}{white}{\color{teal}\bfseries Benchmarks: GBR ($\text{HHI}=0.093$) \& KOR ($V_c=0.066$)}
+    \fcolorbox{teal}{white}{\color{teal}\bfseries Benchmarks: \usebox{\flagGBR}\,GBR ($\text{HHI}=0.093$) \& \usebox{\flagKOR}\,KOR ($V_c=0.066$)}
     }
 };
 
@@ -50,7 +99,7 @@
     {\scriptsize
     \textbf{Diagnosis:} Hosts gain $+14.6$ Total medals in year $t$, yet post-Games retention diverges sharply between talent builders and venue-only spenders.\\[3pt]
     \textbf{Action Rule:} Lock host-cycle funding into 8-year youth pipelines and leverage newly added host sports ($\hat{\beta}_3 = +0.245$).\\[5pt]
-    \fcolorbox{navy}{white}{\color{navy}\bfseries Target: $\text{LRR}_c > 71.8\%$ Median (GBR $114\%$ vs.\ GRE $-333\%$)}
+    \fcolorbox{navy}{white}{\color{navy}\bfseries Target: $\text{LRR}_c > 71.8\%$ (\usebox{\flagGBR}\,GBR $114\%$ vs.\ \usebox{\flagGRE}\,GRE $-333\%$)}
     }
 };
 
@@ -70,7 +119,7 @@
     {\scriptsize
     \textbf{Diagnosis:} Elite coaching transfers yield $+1.93$ Total ($+0.68$ Gold) medals/Games across multi-cycle windows ($p < 10^{-68}$).\\[3pt]
     \textbf{Action Rule:} Target non-saturated large-pool sports ($\text{CIOS} > 0.55$) with strong athlete bases but conversion gaps.\\[5pt]
-    \fcolorbox{amber}{white}{\color{amber!85!black}\tiny\bfseries USA Rowing $+1.42$ $\bullet$ BRA Athletics $+1.79$ $\bullet$ IND Athletics $+1.84$}
+    \fcolorbox{amber}{white}{\color{amber!85!black}\tiny\bfseries \usebox{\flagUSA}\,USA Row $+1.42$ $\bullet$ \usebox{\flagBRA}\,BRA Ath $+1.79$ $\bullet$ \usebox{\flagIND}\,IND Ath $+1.84$}
     }
 };
 

@@ -15,7 +15,7 @@
 \begin{equation}
   \tilde{Y}_{c,t}^{\text{ema}} = \frac{\sum_{k=1}^{4} \gamma^{k-1} Y_{c,t-4k} \cdot \mathbb{I}(c \in \mathcal{C}_{t-4k})}{\sum_{k=1}^{4} \gamma^{k-1} \cdot \mathbb{I}(c \in \mathcal{C}_{t-4k})},
 \end{equation}
-并联合滞后动量、波动率、对数参赛人数与项目数、转化效率、女性占比、三阶段东道主变量及项目奖牌池曝光度 $M_{c,t}^{\text{exp}}$。在时间滚动折 $t_{\text{val}} \in \{2012, 2016, 2020, 2024\}$ 上训练三个互补基学习器：（1）对计数滞后取 $\log(1+\cdot)$ 的负二项广义线性模型（NB-GLM）；（2）具备线性外推能力的 L2 正则化岭回归（RidgeCV）；（3）捕获非线性交互的梯度提升回归树（GBRT）。通过 SLSQP 求解非负凸组合权重 $w_1+w_2+w_3=1$。2028 年预测施加单调性约束（$\hat{T} \ge \hat{G} \ge 0$）及全球守恒校准（金牌总数校准至 329，总奖牌按近三届均值比 $\hat{\rho}_{T/G}=3.1660$ 校准）。随后在异方差尺度函数 $\hat{s}(\hat{y})=\sqrt{\hat{a}+\hat{b}\hat{y}}$ 上结合 $B=2000$ 次残差自助采样与共形分位数 $q_{0.95}$ 构造 95\% 预测区间 \cite{lei2018}，完整求解流程见算法~\ref{alg:zh_ensemble}。
+并联合滞后动量、波动率、对数参赛人数与项目数、转化效率、女性占比、三阶段东道主变量及项目奖牌池曝光度 $M_{c,t}^{\text{exp}}$。在时间滚动折 $t_{\text{val}} \in \{2012, 2016, 2020, 2024\}$ 上训练三个互补基学习器：（1）对计数滞后取 $\log(1+\cdot)$ 的负二项广义线性模型（NB-GLM）；（2）具备线性外推能力的 L2 正则化岭回归（RidgeCV）；（3）捕获非线性交互的梯度提升回归树（GBRT）。通过 SLSQP 求解非负凸组合权重 $w_1+w_2+w_3=1$。2028 年预测施加单调性约束（$\hat{T} \ge \hat{G} \ge 0$）及全球守恒校准（金牌总数校准至 329，总奖牌按近三届均值比 $\hat{\rho}_{T/G}=3.1660$ 校准）。随后在异方差尺度函数 $\hat{s}(\hat{y})=\sqrt{\hat{a}+\hat{b}\hat{y}}$ 上结合 $B=2000$ 次残差自助采样与共形分位数 $q_{0.95}$ 构造 95\% 预测区间 \cite{lei2018}，并直接由 2000 条采样路径计算位次概率（$P(\#1), P(\text{Top 3}), P(\text{Top 5})$）。为检验模型优越性并打破黑箱局限，本文进一步增设：（i）\textbf{两阶段跨栏模型}（逻辑回归夺牌概率 $\times$ 正向岭回归）与\textbf{份额守恒模型}结构基准；（ii）基于 GBRT 的\textbf{精确 TreeSHAP 递归归因}（验证 $\phi_0+\sum_j\phi_j(\mathbf{x})=f(\mathbf{x})$ 误差 $<10^{-13}$）；以及（iii）融合问题二滞后名帅断点（$t_0\in [t-8, t-4]$）的\textbf{闭环名帅反馈机制}，完整流程见算法~\ref{alg:zh_ensemble}。
 
 \begin{algorithm}[H]
 \small
@@ -56,7 +56,7 @@
   \label{fig:zh_flow_q2}
 \end{figure}
 
-第二阶段一方面利用合成控制法（SCM）\cite{abadie2010} 在男女分项面板上对 Béla Károlyi（罗马尼亚 1976、美国 1984 女子体操）与郎平（美国 2008、中国 2016 女子排球）四个真实名帅周期进行反事实拟合与空间安慰剂检验；另一方面基于全样本检出事件构建多期双重差分（Staggered DID）模型，估计平均每届净增总牌与金牌贡献 $\hat{\delta}_{\text{coach}}$，并与 200 次随机置换分布对比。第三阶段构造名帅投资机会评分：
+第二阶段首先利用合成控制法（SCM）\cite{abadie2010} 在男女分项面板上对 Béla Károlyi（罗马尼亚 1976、美国 1984 女子体操）与郎平（美国 2008、中国 2016 女子排球）四个真实名帅周期进行反事实拟合与空间安慰剂检验；其次在全样本检出事件上依次构建：（1）\textbf{动态事件研究（Dynamic Event-Study）}，以 $t_0-4$（$\tau=-1$）为基准检验 $\tau\in\{-3,\dots,+2\}$（两端归并）的平行趋势与冲击跃迁轨迹；（2）\textbf{多期双重差分（Staggered DID）}与 200 次随机置换分布检验；以及（3）在项目规模、参赛人数、同期他项奖牌 $T^{\text{other}}$ 与介入前均牌上实现协变量平衡的\textbf{稳定逆概率加权 DID（IPW-DID）}，三重互证消除选择偏误。第三阶段构造名帅投资机会评分：
 \begin{equation}
   \text{CIOS}_{c,s} = 0.30\,\tilde{E}_{s,2024} + 0.30\,\tilde{A}_{c,s} + 0.25\,\text{Headroom}_{c,s} + 0.15\,\text{Gap}_{c,s}^{\text{conv}},
 \end{equation}

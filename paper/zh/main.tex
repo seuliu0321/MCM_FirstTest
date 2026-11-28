@@ -1,8 +1,8 @@
 % !TEX program = xelatex
 \documentclass[fontset=windows, 12pt, a4paper]{ctexart}
 
-% ---------- 页面：A4，四边 0.92in ----------
-\usepackage[a4paper, top=0.92in, bottom=0.92in, left=0.92in, right=0.92in]{geometry}
+% ---------- 页面：A4，四边 0.86-0.88in ----------
+\usepackage[a4paper, top=0.86in, bottom=0.86in, left=0.88in, right=0.88in]{geometry}
 
 % ---------- 数学与宏包 ----------
 \usepackage{amsmath, amssymb}
@@ -12,11 +12,16 @@
 \usepackage{float}
 \usepackage{caption}
 \usepackage{xcolor}
+\usepackage[most]{tcolorbox}
 \usepackage{listings}
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
 \SetAlgorithmName{算法}{算法}{算法列表}
 \usepackage{graphicx}
 \usepackage{hyperref}
+
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
 
 \definecolor{mcmnavy}{HTML}{1B365D}
 \definecolor{mcmcrimson}{HTML}{C84B31}
@@ -38,7 +43,7 @@
 \IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{}
 
 % ---------- 正文 ----------
-\linespread{1.12}
+\linespread{1.09}
 \setlength{\parindent}{1.5em}
 \captionsetup{font=small,labelfont=bf,skip=4pt}
 
@@ -89,31 +94,33 @@
 
 % ==================== Summary Sheet ====================
 \thispagestyle{empty}
-\vspace*{-0.45in}
+\vspace*{-0.55in}
 \begin{center}
 \begin{tabular}{>{\centering\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{10.6cm} >{\centering\arraybackslash}p{2.6cm}}
   \textbf{选题} & \textbf{2025 MCM/ICM 摘要页（中文译本）} & \textbf{参赛控制号} \\[0.4em]
-  \textcolor{mcmcrimson}{\textbf{\LARGE C}} & \textbf{\small 超越领奖台：奥运奖牌榜集成预测、名帅因果效应与战略资源配置} & \textcolor{mcmcrimson}{\textbf{\LARGE 2500001}}
+  \textcolor{mcmcrimson}{\textbf{\LARGE C}} & \textbf{\small 超越领奖台：基于 PODIUM 框架的奥运奖牌集成预测、名帅因果效应与战略资源配置} & \textcolor{mcmcrimson}{\textbf{\LARGE 2500001}}
 \end{tabular}
 \end{center}
-\vspace{0.3em}
+\vspace{0.25em}
 \hrule height 1.2pt
 \vspace{1.5pt}
 \hrule height 0.4pt
-\vspace{0.65em}
-\begin{center}\textbf{\large 摘要}\end{center}
-\vspace{0.3em}
-
-\noindent\textbf{全局框架与数据清洗：}基于历史档案预测夏季奥运会奖牌榜，需要有效剥离长期竞技实力、东道主结构跃升、赛程设项波动与教练人力资本干预等多重因素。本文严格仅使用国际奥委会官方提供的五份历史数据集（1896--2024），在修复 49 个国名尾部不可见空格、拆分 2024 兼项字符、统一历史代码及按小项对团体奖牌去重后（精确还原 2024 年 328 枚官方金牌与 1 枚个人中立运动员金牌之和等于 \textbf{329 项官方赛事}），构建了“国家--大项--届次”统一三维面板。
-
-\par\smallskip\noindent\textbf{问题一（奖牌预测、破零赔率与设项机理）：}本文构建了三轨协同建模体系。首先，面向国家金牌与总奖牌预测，提出融合负二项广义线性模型、岭回归与梯度提升树的无泄露 \textbf{SLSQP 凸集成模型}，在样本外分别取得金牌 RMSE=\textbf{1.498}（$R^2=0.909$）与总牌 RMSE=\textbf{2.816}（$R^2=0.956$）的优异精度；\textbf{异方差共形校准自助法} 95\% 预测区间在 2024 巴黎届次达到 \textbf{93.1\%} 与 \textbf{94.6\%} 实证覆盖率。在 2028 基准总设项数 $N_{2028}=329$ 守恒约束下，预测东道主美国将以 \textbf{51.09 金}（$[36.34, 70.68]$）、\textbf{123.14 总牌}（$[99.47, 160.30]$）领跑洛杉矶奥运会，中国（34.64 金 / 88.16 总牌）与英国（19.39 金 / 59.06 总牌）分列二、三位，而法国则将出现 \textbf{-18.30 枚}总奖牌的赛后回调（$P_{\text{dec}}=96.8\%$）。其次，针对截至 2024 年仍未获奖的 65 个活跃主权代表团，采用先验校准 L2 逻辑回归（OOF AUC=0.766）与\textbf{泊松--二项分布精确动态规划}（经 10 万次蒙特卡洛核验），预测 2028 年预期破零国家数为 $\mathbb{E}[K_{2028}]=\mathbf{1.97}$（众数为 2，95\% 区间 $[0, 5]$），其中黎巴嫩（\textbf{10.51\%}，反赔率 8.5:1）与安哥拉（\textbf{9.38\%}，9.7:1）概率最高。第三，双向固定效应回归验证了设项规模弹性（$\hat{\beta}_1=0.124, p<10^{-4}$）、一般东道主红利（$\hat{\beta}_2=0.136, p<10^{-6}$）以及东道主新增项目的额外增量（$\hat{\beta}_3=+0.245, p=0.071$）。
-
-\par\smallskip\noindent\textbf{问题二（“名帅效应”因果识别与投资评分）：}在无显式教练字段条件下，我们通过剥离国家同期他项实力的 Welch 残差检验识别出 \textbf{196 个}非东道主结构断点（$Z>2.0$）。\textbf{合成控制法（SCM）}在 Béla Károlyi（罗马尼亚体操 +6.81、美国体操 +4.61，安慰剂 $p=0.053$）与郎平（美国女排 +0.88、中国女排 +0.10）四个基准历史案例中均检出正向处理效应；\textbf{全样本多期双重差分（DID）}测得名帅效应平均每届贡献 \textbf{+1.93 枚总奖牌}（$p=1.14\times 10^{-69}$，随机置换 $p=0.000$）与 \textbf{+0.68 枚金牌}。基于\textbf{名帅投资机会评分（CIOS）}，建议美国重点引入赛艇（+1.42）与柔道（+1.58）名帅，巴西重点投入田径（+1.79）与水上项目（+1.50），印度重点投资田径（+1.84）与射击（+1.30）。
-
-\par\smallskip\noindent\textbf{问题三（奥委会战略配置启示）：}从 HHI--脆弱度四象限、东道主遗产保留率（均值 34.93\%、中位数 \textbf{71.83\%}）及女性夺牌效率红利（全球女性参赛占比由 1988 年 29.43\% 升至 2024 年 \textbf{49.12\%}；$\text{FME}\ge 1.0$ 均增 +3.27 vs.\ +1.18）提炼了面向各国奥委会的四维行动矩阵。
-
 \vspace{0.5em}
-\noindent\textbf{关键词：} 奥运奖牌预测；共形自助区间；泊松--二项分布；合成控制法；双重差分；战略资源配置
+\begin{center}\textbf{\large 摘要}\end{center}
+\vspace{0.2em}
+
+{\fontsize{10.1pt}{11.8pt}\selectfont
+\noindent\textbf{PODIUM 体系与数据取证：}基于历史档案预测夏季奥运会奖牌榜，需要有效剥离长期竞技实力、东道主结构跃升、赛程设项波动与教练人力资本干预等多重因素。本文严格仅使用国际奥委会官方提供的五份历史数据集（1896--2024），构建了统一的 \textbf{PODIUM}（预测--奥林匹克--动态--可解释--不确定性校准建模）体系：在修复 49 个国名尾部不可见空格（210 $\to$ 164 个代码）、拆分 2024 兼项字符及按小项对团体奖牌去重后（精确还原 328 枚官方金牌与 1 枚 \texttt{AIN} 金牌之和等于 \textbf{329 项官方赛事}），形成“国家--大项--届次”标准面板。
+
+\par\smallskip\noindent\textbf{问题一（集成预测、TreeSHAP 归因与破零赔率）：}面向奖牌预测，提出融合负二项 GLM、岭回归与梯度提升树的无泄露 \textbf{SLSQP 凸集成模型}，在样本外取得金牌 RMSE=\textbf{1.498}（$R^2=0.909$）与总牌 RMSE=\textbf{2.816}（$R^2=0.956$），显著优于两阶段跨栏模型（RMSE 3.031）与份额守恒模型（RMSE 3.215）。引入问题二滞后名帅断点的\textbf{闭环反馈（Closed-Loop PODIUM）}将总牌 RMSE 进一步降至 \textbf{2.715}（$R^2=0.959$）；\textbf{精确 TreeSHAP} 定量揭示历史 EMA（Mean $|\text{SHAP}|=3.523$）及 2028 年美法结构分化（美国东道主与曝光合力 $+7.34$ vs.\ 法国退潮 $-0.78$）。在 $N_{2028}=329$ 守恒与 2000 次共形自助采样下（2024 覆盖率 93.1\%/94.6\%），美国预计以 \textbf{51.09 金}、\textbf{123.14 总牌}（$[99.47, 160.30]$，榜首概率 \textbf{96.9\%}）领跑，中国（88.16 总牌，前三概率 99.7\%）与英国（59.06，前三概率 52.4\%）随后，而法国则将回调 \textbf{-18.30 枚}（$P_{\text{dec}}=96.8\%$）。针对 65 个活跃零奖牌主权国，先验校准逻辑回归（AUC=0.766）与\textbf{泊松--二项精确动态规划}测得预期破零 $\mathbb{E}[K_{2028}]=\mathbf{1.97}$ 国（95\% CI $[0, 5]$），黎巴嫩（\textbf{10.51\%}）与安哥拉（\textbf{9.38\%}）领先。双向固定效应回归验证了设项弹性（$\hat{\beta}_1=0.124$）、东道主红利（$\hat{\beta}_2=0.136$）与新增项目增量（$\hat{\beta}_3=+0.245$）。
+
+\par\smallskip\noindent\textbf{问题二（“名帅效应”三重因果识别与 CIOS 评分）：}在无教练字段下，去混杂 Welch 检验识别出 \textbf{196 个}非东道主断点（$Z>2.0$）。\textbf{合成控制法（SCM）}在卡罗利（罗/美体操 +6.81 / +4.61，$p=0.053$）与郎平（美/中女排 +0.88 / +0.10）四个历史真值案例中均检出正向效应；\textbf{动态事件研究（Event-Study）}刻画出聘任前微弱下滑转入当届骤增（$\tau=0: +2.45$，$\tau=+1: +2.53$）的跃迁轨迹；\textbf{多期 DID}（+1.93 总牌，$p=1.14\times 10^{-69}$）与协变量平衡后的 \textbf{IPW-DID}（最大 SMD 由 $1.40$ 降至 $0.72$，净效应 +1.62 总牌，$p=5.99\times 10^{-89}$）提供严密三重因果实证。基于 \textbf{CIOS} 推荐美国赛艇（+1.42）与柔道（+1.58）、巴西田径（+1.79）与水上（+1.50）、印度田径（+1.84）与射击（+1.30）。
+
+\par\smallskip\noindent\textbf{问题三（执行备忘录与奥委会配置启示）：}整合 HHI--脆弱度矩阵、东道主遗产留存率（中位数 \textbf{71.83\%}）及女性夺牌效率（$\text{FME}\ge 1.0$ 均增 +3.27 vs.\ +1.18），形成面向各国奥委会的分层执行备忘录。
+
+\vspace{0.35em}
+\noindent\textbf{关键词：} PODIUM 框架；共形自助区间；精确 TreeSHAP；泊松--二项分布；事件研究与 IPW-DID；奥委会备忘录
+}
 \newpage
 
 % ==================== 目录 ====================

@@ -1,0 +1,19 @@
+Feature,Label,Mean_Abs_SHAP
+total_ema,Total EMA (4-Games),3.5227
+gold_ema,Gold EMA (4-Games),1.3214
+medal_history_ratio,Historical Medal Frequency,0.7033
+total_lag1,Prior Total (t-4),0.3754
+log_athletes_lag1,Log Athletes (t-4),0.344
+log_entries_lag1,Log Entries (t-4),0.2425
+sports_count_lag1,Sport Breadth (t-4),0.2202
+gold_mom,Gold Momentum,0.1201
+host_curr,Current Host Flag (t),0.1008
+gold_std3,Gold Volatility (3-Games),0.0728
+gold_lag1,Prior Gold (t-4),0.0701
+total_std3,Total Volatility (3-Games),0.0657
+female_share_lag1,Female Athlete Share (t-4),0.06
+conv_rate_lag1,Medal Conversion Rate (t-4),0.0583
+event_exposure,Programme Event Exposure,0.056
+total_mom,Total Momentum,0.0527
+host_pre,Pre-Host Flag (t+4),0.022
+host_post,Post-Host Flag (t-4),0.0

@@ -1,11 +1,11 @@
 \section{Solution and Empirical Results}
 
 \subsection{Problem 1A: Model Validation and Los Angeles 2028 Projections}
-Across four expanding-window validation cycles (2012, 2016, 2020, and 2024), Table~\ref{tab:backtest} summarizes the out-of-sample (OOF) performance of the three base learners and the SLSQP convex ensemble. Solving for non-negative weights yields $\mathbf{w}_{\text{Gold}} = (0.0494, 0.4829, 0.4677)$ and $\mathbf{w}_{\text{Total}} = (0.0747, 0.4766, 0.4488)$, demonstrating strong complementarity between linear Ridge extrapolation and nonlinear GBRT interactions, stabilized by a small NB-GLM anchor. The ensemble consistently outperforms every individual model, attaining an OOF RMSE of 1.498 medals ($R^2 = 0.909$) for Gold and 2.816 medals ($R^2 = 0.956$) for Total medals.
+Across four expanding-window validation cycles (2012, 2016, 2020, and 2024), Table~\ref{tab:backtest} summarizes the out-of-sample (OOF) performance of the three base learners, two structural benchmarks, the \textbf{PODIUM SLSQP Ensemble}, and the \textbf{Closed-Loop Coach Feedback} extension. Solving for non-negative weights yields $\mathbf{w}_{\text{Gold}} = (0.0494, 0.4829, 0.4677)$ and $\mathbf{w}_{\text{Total}} = (0.0747, 0.4766, 0.4488)$, achieving an OOF RMSE of 1.498 medals ($R^2 = 0.909$) for Gold and 2.816 medals ($R^2 = 0.956$) for Total medals---decisively outperforming both Two-Stage Hurdle (RMSE 3.031) and Fractional-Share Conservation (RMSE 3.215) benchmarks. Injecting lagged Problem~2 coaching breakpoints lowers Total RMSE further to \textbf{2.715} ($\Delta=-0.102, R^2=0.959$).
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \caption{Out-of-sample backtest performance across 2012--2024 Games.}
+  \caption{Out-of-sample backtest and structural benchmark performance across 2012--2024 Games.}
   \label{tab:backtest}
   \small
   \begin{tabular}{llccccc}
@@ -16,27 +16,37 @@ Across four expanding-window validation cycles (2012, 2016, 2020, and 2024), Tab
       & M1: NB-GLM & 0.0494 & 1.07 & 3.35 & 0.545 & 0.659 \\
       & M2: RidgeCV & 0.4829 & 0.72 & 1.57 & 0.900 & 0.674 \\
       & M3: GBRT & 0.4677 & 0.68 & 1.61 & 0.895 & 0.682 \\
-      & \textbf{SLSQP Ensemble} & \textbf{1.0000} & \textbf{0.672} & \textbf{1.498} & \textbf{0.909} & \textbf{0.677} \\
+      & \textbf{PODIUM SLSQP Ensemble} & \textbf{1.0000} & \textbf{0.672} & \textbf{1.498} & \textbf{0.909} & \textbf{0.677} \\
     \midrule
-    \multirow{4}{*}{Total}
+    \multirow{7}{*}{Total}
+      & Benchmark: Fractional-Share & --- & 1.612 & 3.215 & 0.943 & 0.748 \\
+      & Benchmark: Two-Stage Hurdle & --- & 1.545 & 3.031 & 0.949 & \textbf{0.792} \\
       & M1: NB-GLM & 0.0747 & 2.29 & 7.38 & 0.699 & 0.761 \\
       & M2: RidgeCV & 0.4766 & 1.54 & 3.02 & 0.950 & 0.774 \\
       & M3: GBRT & 0.4488 & 1.51 & 3.06 & 0.948 & 0.780 \\
-      & \textbf{SLSQP Ensemble} & \textbf{1.0000} & \textbf{1.463} & \textbf{2.816} & \textbf{0.956} & \textbf{0.779} \\
+      & \textbf{PODIUM SLSQP Ensemble} & \textbf{1.0000} & \textbf{1.463} & \textbf{2.816} & \textbf{0.956} & 0.779 \\
+      & \textbf{+ Closed-Loop Coach Shock} & \textbf{1.0000} & \textbf{1.396} & \textbf{2.715} & \textbf{0.959} & 0.776 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Crucially, the split-conformal heteroscedastic intervals ($\hat{a}=0.15, \hat{b}_{\text{Gold}}=1.671, \hat{b}_{\text{Total}}=1.839$) achieve empirical coverage of \textbf{93.14\%} (mean interval width 2.75 medals) for Gold and \textbf{94.61\%} (mean width 6.02 medals) for Total medals on the held-out Paris 2024 edition. Figure~\ref{fig:fig1_backtest} visualizes the tight alignment along the 45-degree identity line in Paris 2024 alongside the RMSE reduction achieved by convex ensembling.
+Crucially, the split-conformal heteroscedastic intervals ($\hat{a}=0.15, \hat{b}_{\text{Gold}}=1.671, \hat{b}_{\text{Total}}=1.839$) achieve empirical coverage of \textbf{93.14\%} (mean width 2.75 medals) for Gold and \textbf{94.61\%} (mean width 6.02 medals) for Total medals in Paris 2024 (Figure~\ref{fig:fig1_backtest}).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.94\textwidth]{../../../figures/fig1_backtest_performance.pdf}
+  \includegraphics[width=0.88\textwidth]{../../../figures/fig1_backtest_performance.pdf}
   \caption{Out-of-sample Paris 2024 calibration with 0--36 medal zoom inset (a) and RMSE gain across models (b).}
   \label{fig:fig1_backtest}
 \end{figure}
 
-Calibrating the full 1988--2024 ensemble onto Los Angeles 2028 under the baseline 329-event conservation pool ($\hat{\rho}_{T/G} = 3.1660$) yields the Top 10 projected medal table reported in Table~\ref{tab:proj2028} and illustrated across the Top 15 nations in Figure~\ref{fig:fig2_proj2028}. Benefiting from home-country mobilization, the United States is projected to surge from 40 to \textbf{51.09 Gold} medals (95\% PI $[36.34, 70.68]$) and lead the overall table with \textbf{123.14 Total} medals ($[99.47, 160.30]$). China ranks second at 34.64 Gold ($[22.49, 50.03]$) and 88.16 Total medals, while Great Britain is projected to climb back to third in Gold (19.39) with 59.06 Total medals.
+Calibrating onto Los Angeles 2028 under the conserved 329-event pool ($\hat{\rho}_{T/G} = 3.1660$) yields a sharp global narrative of \textbf{``Boom vs.\ Hangover''} and \textbf{``Ice-Breaking Frontiers''} (Figure~\ref{fig:world_map}, Table~\ref{tab:proj2028}, and Figure~\ref{fig:fig2_proj2028}). Home mobilization elevates the USA from 40 to \textbf{51.09 Gold} ($+11.09$) and \textbf{123.14 Total} ($[99.47, 160.30]$, bootstrap $P(\#1) = \mathbf{96.9\%}$), ahead of China (34.64 Gold, 88.16 Total, $P(\text{Top 3}) = \mathbf{99.7\%}$). Behind them, Great Britain ($59.06$, $P(\text{Top 3}) = 52.4\%$, $P(\text{Top 5}) = 96.5\%$) edges Australia ($55.43$, $P(\text{Top 3}) = 25.9\%$, $P(\text{Top 5}) = 91.3\%$) in a close podium battle, while Japan ($48.53$, $P(\text{Top 5}) = 55.2\%$) overtakes post-host France ($45.70$, $P(\text{Top 5}) = 29.1\%$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig_world_map_2028.pdf}
+  \caption{Global 2028 medal shift choropleth (``Boom vs.\ Hangover'' across USA, France, and Germany) overlaid with the 65 sovereign zero-medal frontiers led by Lebanon and Angola.}
+  \label{fig:world_map}
+\end{figure}
 
 \begin{table}[H]
   \centering
@@ -61,20 +71,27 @@ Calibrating the full 1988--2024 ensemble onto Los Angeles 2028 under the baselin
   \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.94\textwidth]{../../../figures/fig2_2028_medal_projections.pdf}
-  \caption{Projected 2028 Gold (a) and Total (b) medals for Top 15 NOCs.}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig2_2028_medal_projections.pdf}
+  \caption{Flag-embedded 2028 Top 15 total medal standings with 95\% PI (a) and $B=2000$ bootstrap posterior ridgelines with rank probabilities (b).}
   \label{fig:fig2_proj2028}
 \end{figure}
 
-Comparing 2028 expectations against Paris 2024 reveals clear structural movers (Figure~\ref{fig:fig3_movers}). On Total medals, Germany (\textbf{+6.57}, $P_{\text{imp}} = 88.35\%$), Czechia (+3.99, $94.65\%$), Japan (+3.53, $57.05\%$), Canada (+3.28, $66.95\%$), and Kazakhstan (+2.70, $85.50\%$) exhibit the strongest rebound trajectories relative to underperforming 2024 tallies, while the United States posts the largest Gold medal gain (+11.09 Gold). Conversely, France shows the steepest expected total medal drop (\textbf{-18.30}, $P_{\text{dec}} = 96.80\%$) as its extraordinary Paris home-host surge reverts toward its non-host baseline, followed by South Korea (-6.45, $89.50\%$), Great Britain (-5.94, $83.55\%$), Kyrgyzstan (-4.66, $98.35\%$), and Ecuador (-3.14, $96.10\%$).
+Comparing 2028 expectations against Paris 2024 reveals clear structural movers (Figure~\ref{fig:fig3_movers}). On Total medals, Germany (\textbf{+6.57}, $P_{\text{imp}} = 88.35\%$), Czechia (+3.99, $94.65\%$), Japan (+3.53, $57.05\%$), Canada (+3.28, $66.95\%$), and Kazakhstan (+2.70, $85.50\%$) exhibit the strongest rebound trajectories, whereas France suffers the steepest post-host contraction (\textbf{-18.30}, $P_{\text{dec}} = 96.80\%$). Exact TreeSHAP attribution (Figure~\ref{fig:shap_explain}) clarifies both global hierarchies (\texttt{total\_ema} Mean $|\text{SHAP}| = 3.523$, \texttt{gold\_ema} $1.321$, historical medal frequency $0.703$) and this exact divergence: beyond its larger EMA base ($+94.5$ vs.\ $+35.3$), the USA gains $+5.72$ from home-host status and $+1.62$ from LA28 programme exposure (combined $+7.34$), while France flips sign post-hosting ($-0.25$ and $-0.53$, combined $-0.78$).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.86\textwidth]{../../../figures/fig3_2024_vs_2028_movers.pdf}
+  \includegraphics[width=0.84\textwidth]{../../../figures/fig3_2024_vs_2028_movers.pdf}
   \caption{Projected 2028 vs. 2024 total medal risers and decliners.}
   \label{fig:fig3_movers}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{../../../figures/fig_shap_explainability.pdf}
+  \caption{Exact Lundberg TreeSHAP global feature importance and beeswarm (a); 2028 structural attribution contrasting USA host boom vs.\ France reversion (b).}
+  \label{fig:shap_explain}
 \end{figure}
 
 \subsection{Problem 1B: First-Medal Breakthrough Distribution and Odds}
@@ -151,11 +168,11 @@ Tracking the ten modern hosts from 1988 to 2024 (Figure~\ref{fig:fig6_host}) rev
 \subsection{Problem 2: Great Coach Evidence, Causal Effect, and Recommendations}
 Stage 1 residual screening identifies \textbf{196} significant non-host structural breakpoints ($Z > 2.0$), prominently recovering documented coaching revolutions such as Japan Wrestling 2004 ($Z=8.92$, +5.0 medals), Cuba Wrestling 1988 ($Z=8.78$, +5.0), Netherlands Aquatics 2000 ($Z=7.98$, +6.5), and Great Britain Cycling 2008 (+9.67 medals).
 
-In Stage 2, Synthetic Control validation on the four ground-truth coaching cases yields consistently positive ATT estimates (Table~\ref{tab:scm_did} and Figure~\ref{fig:fig7_scm}): Béla Károlyi's impact is estimated at \textbf{+6.807 medals/Games} in Romania women's gymnastics ($1976+$) and \textbf{+4.606 medals/Games} in USA women's gymnastics ($1984+$, in-space placebo $p = \mathbf{0.0526}$). For Lang Ping, whose indoor volleyball discipline offers at most one team medal per Games, SCM estimates \textbf{+0.875 medals/Games} for USA ($2008+$) and \textbf{+0.100} for China's 2016 gold-medal resurgence. Across all 196 detected events, Staggered DID confirms a highly significant average coaching effect of \textbf{+1.926 Total medals/Games} ($95\%$ CI $[1.712, 2.140]$, $p = 1.14 \times 10^{-69}$; 200 random-shift placebo $p = 0.000$) and \textbf{+0.676 Gold medals/Games} ($95\%$ CI $[0.550, 0.802]$, $p = 7.00 \times 10^{-26}$).
+In Stage 2, Synthetic Control validation on the four ground-truth coaching cases yields consistently positive ATT estimates (Table~\ref{tab:scm_did} and Figure~\ref{fig:fig7_scm}): Béla Károlyi's impact reaches \textbf{+6.807 medals/Games} in Romania women's gymnastics ($1976+$) and \textbf{+4.606} in USA women's gymnastics ($1984+$, placebo $p = \mathbf{0.0526}$), while Lang Ping delivers \textbf{+0.875} for USA ($2008+$) and \textbf{+0.100} for China's 2016 title. Across all 196 events, Dynamic Event-Study trajectories (Figure~\ref{fig:fig8_coach}a) reveal a slight pre-hiring dip ($\tau=-3$: $-0.381$, $\tau=-2$: $-0.243$ relative to $t_0-4$; joint pre-trend Wald $p=0.0040$) reflecting federations hiring elite coaches during downturns, followed immediately by an explosive \textbf{+2.446} surge at onset ($\tau=0$, $p=3.2\times 10^{-101}$) and \textbf{+2.534} at $t_0+4$, tapering to $+1.314$ at $t_0+8$. Staggered DID yields \textbf{+1.926 Total} ($p = 1.14 \times 10^{-69}$, 200-shift placebo $p = 0.000$) and \textbf{+0.676 Gold}; after stabilized IPW balancing reduces maximum covariate SMD from $1.40$ to $0.72$ (Figure~\ref{fig:fig8_coach}b), \textbf{IPW-DID} confirms a tightly aligned causal effect of \textbf{+1.616 Total} ($p = 5.99 \times 10^{-89}$) and \textbf{+0.543 Gold} ($p = 1.62 \times 10^{-29}$).
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \caption{Synthetic Control ground-truth validation and Staggered DID estimates.}
+  \caption{Synthetic Control ground-truth validation, Staggered DID, and IPW-DID estimates.}
   \label{tab:scm_did}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{lccccc}
@@ -169,20 +186,22 @@ In Stage 2, Synthetic Control validation on the four ground-truth coaching cases
     \midrule
     Staggered DID: Total Sport Medals & 196 events & \textbf{+1.926} & (0.109) & [1.712, 2.140] & $1.14 \times 10^{-69}$ \\
     Staggered DID: Gold Sport Medals & 196 events & \textbf{+0.676} & (0.064) & [0.550, 0.802] & $7.00 \times 10^{-26}$ \\
+    IPW-Balanced DID: Total Medals & 196 events & \textbf{+1.616} & (0.081) & [1.458, 1.774] & $5.99 \times 10^{-89}$ \\
+    IPW-Balanced DID: Gold Medals & 196 events & \textbf{+0.543} & (0.048) & [0.449, 0.638] & $1.62 \times 10^{-29}$ \\
     \bottomrule
   \end{tabular}}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.92\textwidth]{../../../figures/fig7_great_coach_validation.pdf}
+  \includegraphics[width=0.88\textwidth]{../../../figures/fig7_great_coach_validation.pdf}
   \caption{Synthetic control trajectories for Károlyi (a, b) and Lang Ping (c, d).}
   \label{fig:fig7_scm}
 \end{figure}
 
-Applying CIOS to three stratified countries (Table~\ref{tab:three_rec} and Figure~\ref{fig:fig8_coach}) identifies high-leverage targets where substantial athlete participation coincides with low medal conversion and ample headroom. For 2028 host \textbf{USA}, Rowing stands out ($\text{CIOS}=0.6470$: 39.5 athletes/Games yielding only 1.0 medal, projected \textbf{+1.42} Total / +0.50 Gold) alongside Judo ($\text{CIOS}=0.5911$, +1.58 Total). For rising contender \textbf{Brazil}, Athletics ($\text{CIOS}=0.8279$, +1.79 Total) and Aquatics ($\text{CIOS}=0.7423$, +1.50 Total) offer prime returns. For emerging powerhouse \textbf{India}, Athletics ($\text{CIOS}=0.8093$, +1.84 Total / +0.65 Gold) and Shooting ($\text{CIOS}=0.5644$, +1.30 Total) present the highest coaching ROI.
+Applying CIOS across three representative nations turns causal identification into \textbf{``Awakening Sleeping Giants''} (Table~\ref{tab:three_rec}, Figure~\ref{fig:fig8_coach}c, and Figure~\ref{fig:fig8b_sankey}): for LA28 host \textbf{USA}, Rowing ($\text{CIOS}=0.6470$: 39.5 athletes/Games converting only 1.0 medal, projected \textbf{+1.42} Total / +0.50 Gold) and Judo (\textbf{+1.58}) represent stark conversion deficits; for \textbf{Brazil}, Athletics ($\text{CIOS}=0.8279$, \textbf{+1.79}) and Aquatics (+1.50); and for \textbf{India}, Athletics ($\text{CIOS}=0.8093$, \textbf{+1.84} / +0.65 Gold) and Shooting (+1.30).
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
   \caption{Targeted coaching investment recommendations for USA, Brazil, and India.}
   \label{tab:three_rec}
@@ -201,10 +220,10 @@ Applying CIOS to three stratified countries (Table~\ref{tab:three_rec} and Figur
   \end{tabular}}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{../../../figures/fig8_coach_effect_and_recommendations.pdf}
-  \caption{DID permutation placebo check ($p=0.000$) (a) and stacked Gold/Non-Gold expected coaching returns across three stratified NOCs (b).}
+  \includegraphics[width=0.94\textwidth]{../../../figures/fig8_coach_effect_and_recommendations.pdf}
+  \caption{Dynamic Event-Study trajectory (a), 200-shift placebo \& IPW-DID balance check (b), and stacked Gold/Non-Gold coaching ROI across three stratified NOCs (c).}
   \label{fig:fig8_coach}
 \end{figure}
 

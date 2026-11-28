@@ -33,7 +33,9 @@ Because prediction variance scales strongly with expected medal volume, we model
 \begin{equation}
   \text{PI}_{0.95}(Y_{c,2028}) = \left[\max\left(0,\; \hat{Y}_{c,2028} - q_{0.95}\hat{s}(\hat{Y}_{c,2028})\right),\; \hat{Y}_{c,2028} + q_{0.95}\hat{s}(\hat{Y}_{c,2028})\right].
 \end{equation}
-Probabilities of improvement $P(\text{Improve}_c)$ and decline $P(\text{Decline}_c)$ relative to Paris 2024 are directly evaluated from the 2,000 simulated paths. Algorithm~\ref{alg:ensemble} summarizes the leak-free convex ensembling and conformal calibration workflow.
+Probabilities of improvement $P(\text{Improve}_c)$, decline $P(\text{Decline}_c)$, and 2028 rank volatility ($P(\#1)$, $P(\text{Top 3})$, $P(\text{Top 5})$) are directly evaluated from the $B=2000$ simulated paths.
+
+\par\smallskip\noindent\textbf{Structural Benchmarks, Exact TreeSHAP, and Closed-Loop Coach Feedback.} To verify that convex SLSQP ensembling strictly dominates alternative medal-allocation architectures, we benchmark against (i) a \textbf{Two-Stage Hurdle} model combining L2 logistic medal probability $\hat{P}(Y_{c,t}>0)$ with a conditional positive Ridge estimator $\hat{Y}_{c,t}^+$, and (ii) a \textbf{Fractional-Share Conservation} model normalizing predicted medal shares $\hat{s}_{c,t} / \sum_k \hat{s}_{k,t}$ to the conserved global pool. To eliminate GBRT black-box opacity, we compute exact path-dependent Lundberg \textbf{TreeSHAP} attributions $\phi_j(\mathbf{x}_{c,t})$ recursively across all 120 trees of $M_3$, verifying exact local additivity $\phi_0 + \sum_{j=1}^{18} \phi_j(\mathbf{x}_{c,t}) = f(\mathbf{x}_{c,t})$ within $10^{-13}$. Furthermore, closing the loop between Problem~2 and Problem~1, we augment $\mathbf{x}_{c,t}$ with a lagged coaching shock count $C_{c,[t-8,t-4]}$ constructed strictly from detected pre-edition coaching breakpoints ($t_0 \in [t-8, t-4]$) to quantify whether causal coaching signals sharpen national medal predictions. Algorithm~\ref{alg:ensemble} summarizes the leak-free workflow.
 
 \begin{algorithm}[H]
 \small
@@ -82,11 +84,15 @@ In \textbf{Stage 1}, we fit a baseline log-medal model ($1972--2024$) controllin
 \end{equation}
 retaining non-host onsets with $Z_{c,s,t_0} > 2.0$ and sustained raw medal jumps ($\ge 1.5$ medals or zero-to-medal breakthroughs), deduplicated within 8-year windows.
 
-In \textbf{Stage 2}, we validate the causal signature via the Synthetic Control Method (SCM) \cite{abadie2010} on sex-specific disciplines for four benchmark coaching tenures (Béla Károlyi in Romania 1976 and USA 1984 women's gymnastics; Lang Ping in USA 2008 and China 2016 women's indoor volleyball), solving simplex donor weights $\mathbf{v}^*$ via SLSQP and running in-space placebo tests across donor pools. Across the full sample of detected events, we estimate a Staggered Difference-in-Differences (DID) specification with country--sport ($\eta_{c,s}$) and year ($\nu_t$) fixed effects:
+In \textbf{Stage 2}, we validate the causal signature via the Synthetic Control Method (SCM) \cite{abadie2010} on sex-specific disciplines for four benchmark coaching tenures (Béla Károlyi in Romania 1976 and USA 1984 women's gymnastics; Lang Ping in USA 2008 and China 2016 women's indoor volleyball), solving simplex donor weights $\mathbf{v}^*$ via SLSQP and running in-space placebo tests across donor pools. Across the full sample of detected events, we verify parallel pre-trends and treatment dynamics via two complementary estimators. First, a \textbf{Dynamic Event-Study} decomposes the coaching trajectory across relative Olympic cycles $\tau \in \{-3, -2, -1, 0, +1, +2\}$ (with binned outer endpoints $\le -4$ and $\ge +3$, normalized to reference period $\tau = -1$ at $t_0 - 4$):
+\begin{equation}
+  M_{c,s,t} = \sum_{\tau \neq -1} \gamma_{\tau}\,\mathbb{I}(t - t_{c,s}^0 = 4\tau) + \boldsymbol{\theta}^\top \mathbf{z}_{c,s,t} + \eta_{c,s} + \nu_t + \varepsilon_{c,s,t}.
+\end{equation}
+Second, alongside the baseline Staggered Difference-in-Differences (DID) regression:
 \begin{equation}
   M_{c,s,t} = \delta_{\text{coach}} D_{c,s,t} + \theta_1 \log E_{s,t}^{\text{prog}} + \theta_2 H_{c,t} + \theta_3 \log(1+A_{c,s,t}) + \theta_4 \log(1+T_{c,t}^{\text{other}}) + \eta_{c,s} + \nu_t + \varepsilon_{c,s,t},
 \end{equation}
-verified against 200 random treatment-assignment placebo shifts.
+we apply \textbf{Stabilized Inverse Probability Weighting (IPW-DID)} matching treated and never-treated sport trajectories on pre-onset athlete scale, event pool size, concurrent national medals $T^{\text{other}}$, and pre-treatment medal averages, supplemented by 200 random treatment-assignment placebo shifts.
 
 In \textbf{Stage 3}, to identify where three representative countries (USA, Brazil, and India) should invest in top coaches, we compute the \textbf{Coach Investment Opportunity Score (CIOS)} over 2020--2024 for active non-saturated programs ($\bar{A}_{c,s} \ge 4$, $\text{Headroom}_{c,s} \ge 0.45$):
 \begin{equation}

@@ -1,7 +1,7 @@
 \documentclass[a4paper,12pt]{article}
 
 % ======== Packages ========
-\usepackage[top=0.92in,bottom=0.92in,left=0.92in,right=0.92in]{geometry}
+\usepackage[top=0.86in,bottom=0.86in,left=0.88in,right=0.88in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{fontspec}
 \usepackage{titlesec}
@@ -13,9 +13,14 @@
 \usepackage{caption}
 \usepackage{listings}
 \usepackage{xcolor}
+\usepackage[most]{tcolorbox}
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
 \usepackage{graphicx}
 \usepackage{hyperref}
+
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
 
 \definecolor{mcmnavy}{HTML}{1B365D}
 \definecolor{mcmcrimson}{HTML}{C84B31}
@@ -40,17 +45,17 @@
 \newcommand{\MCMYear}{2025}
 \newcommand{\TeamNumber}{2500001}
 \newcommand{\ProblemChosen}{C}
-\newcommand{\PaperTitle}{Beyond the Podium: Ensemble Forecasting, Causal Coach Effects, and Strategic Allocation for Olympic Medal Tables}
+\newcommand{\PaperTitle}{Beyond the Podium: The PODIUM Framework for Ensemble Medal Forecasting, Causal Coach Effects, and Strategic NOC Allocation}
 \newcommand{\PaperDate}{January 27, 2025}
 \newcommand{\SummaryText}{%
-\noindent\textbf{Overview \& Data Integrity.} Predicting Summer Olympic medal tables from historical records requires disentangling persistent athletic capacity, host-country structural shifts, Olympic programme volatility, and latent coaching interventions. Relying exclusively on the five official International Olympic Committee datasets (1896--2024), we construct a unified country--sport--edition panel after resolving non-breaking whitespace anomalies across 49 country entries, splitting 2024 multi-sport strings, harmonizing historical nation codes, and deduplicating team-event medals (reconciling the 328 official 2024 gold medals plus 1 neutral \texttt{AIN} gold to match the \textbf{329 official events}).
+\noindent\textbf{Overview \& Data Forensics.} Predicting Summer Olympic medal tables from historical archives requires disentangling persistent athletic capacity, host-country mobilization, programme volatility, and latent coaching interventions. Training exclusively on the five official IOC datasets (1896--2024), we construct the \textbf{PODIUM} (\textit{Predictive, Olympic, Dynamic, Interpretable, Uncertainty-Calibrated Modeling}) framework on a unified country--sport--edition panel after stripping trailing non-breaking spaces across 49 entries (210 $\to$ 164 NOCs), splitting 2024 multi-sport strings, and deduplicating team medals (reconciling 328 official golds + 1 \texttt{AIN} gold = \textbf{329 official events}).
 
-\par\smallskip\noindent\textbf{Problem 1 (Forecasting, Breakthroughs \& SDE).} We develop a three-pronged framework. First, a leak-free \textbf{SLSQP convex ensemble} combining Negative Binomial GLM, Ridge Regression, and Gradient Boosted Regression Trees achieves out-of-sample RMSEs of \textbf{1.498} ($R^2=0.909$) for Gold and \textbf{2.816} ($R^2=0.956$) for Total medals, with \textbf{conformal-calibrated bootstrap} 95\% prediction intervals attaining \textbf{93.1\%} and \textbf{94.6\%} coverage in Paris 2024. Under conservation calibration ($N_{2028}=329$), the United States leads Los Angeles 2028 with \textbf{51.09 Gold} [36.34, 70.68] and \textbf{123.14 Total} medals [99.47, 160.30], followed by China (34.64 Gold, 88.16 Total) and Great Britain (19.39 Gold, 59.06 Total), while France exhibits the sharpest post-host reversion (\textbf{-18.30 Total}, $P_{\text{dec}}=96.8\%$). Second, modeling the 65 active sovereign zero-medal nations via prior-calibrated L2 logistic regression (OOF AUC = 0.766) and exact \textbf{Poisson--Binomial dynamic programming} (verified by 100,000 Monte Carlo trials) predicts $\mathbb{E}[K_{2028}] = \mathbf{1.97}$ first-time medalists (mode = 2, 95\% CI [0, 5]), led by Lebanon (\textbf{10.51\%}, 8.5:1 against) and Angola (\textbf{9.38\%}, 9.7:1). Third, two-way fixed-effects regression confirms significant event-count elasticity ($\hat{\beta}_1 = 0.124, p < 10^{-4}$), general host lift ($\hat{\beta}_2 = 0.136, p < 10^{-6}$), and host-added sport bonuses ($\hat{\beta}_3 = +0.245, p = 0.071$).
+\par\smallskip\noindent\textbf{Problem 1 (Forecasting, Explainability \& Breakthroughs).} First, a leak-free \textbf{SLSQP convex ensemble} (NB-GLM + RidgeCV + GBRT) achieves out-of-sample RMSEs of \textbf{1.498} ($R^2=0.909$) for Gold and \textbf{2.816} ($R^2=0.956$) for Total medals, outperforming Two-Stage Hurdle (RMSE 3.031) and Fractional-Share Conservation (RMSE 3.215) benchmarks. Incorporating lagged coaching breakpoints yields a \textbf{Closed-Loop PODIUM} RMSE of \textbf{2.715} ($R^2=0.959$), while \textbf{Exact TreeSHAP} quantifies historical EMA (Mean $|\text{SHAP}|=3.523$) alongside the 2028 USA host/exposure surge ($+7.34$) versus France's post-host reversion ($-0.78$). Under conservation calibration ($N_{2028}=329$) and $B=2000$ conformal bootstrap paths (93.1\%/94.6\% 2024 coverage), the USA leads 2028 with \textbf{51.09 Gold} and \textbf{123.14 Total} medals ($[99.47, 160.30]$, $P(\#1)=\mathbf{96.9\%}$), followed by China (88.16, $P(\text{Top 3})=99.7\%$) and Great Britain (59.06, $P(\text{Top 3})=52.4\%$), while France falls \textbf{-18.30 Total} ($P_{\text{dec}}=96.8\%$). Second, modeling the 65 sovereign zero-medal NOCs via prior-calibrated L2 logistic hazard (AUC = 0.766) and exact \textbf{Poisson--Binomial DP} yields $\mathbb{E}[K_{2028}] = \mathbf{1.97}$ breakthroughs (95\% CI $[0, 5]$), led by Lebanon (\textbf{10.51\%}) and Angola (\textbf{9.38\%}). Third, two-way FE regression confirms programme elasticity ($\hat{\beta}_1=0.124$), general host lift ($\hat{\beta}_2=0.136$), and added-sport bonus ($\hat{\beta}_3=+0.245$).
 
-\par\smallskip\noindent\textbf{Problem 2 (Causal ``Great Coach'' Effect \& CIOS).} Without explicit coaching labels, we detect \textbf{196} non-host structural breakpoints ($Z > 2.0$) in de-confounded sport residuals. \textbf{Synthetic Control} validation confirms positive treatment effects across all four benchmark cases involving Béla Károlyi (Romania +6.81, USA +4.61 gymnastics medals/Games, placebo $p=0.053$) and Lang Ping (USA +0.88, China +0.10 volleyball medals/Games). \textbf{Staggered difference-in-differences} estimates an average coaching contribution of \textbf{+1.93 Total} ($p=1.14\times 10^{-69}$, placebo $p=0.000$) and \textbf{+0.68 Gold} medals/Games. Using our \textbf{Coach Investment Opportunity Score (CIOS)}, we recommend targeted coaching investments for the USA (Rowing +1.42, Judo +1.58), Brazil (Athletics +1.79, Aquatics +1.50), and India (Athletics +1.84, Shooting +1.30).
+\par\smallskip\noindent\textbf{Problem 2 (Triple Causal ``Great Coach'' Identification).} Without coach labels, de-confounded Welch screening detects \textbf{196} non-host breakthroughs ($Z>2.0$). \textbf{Synthetic Control} confirms positive effects in all four historical tenures (Béla Károlyi: ROU +6.81, USA +4.61, $p=0.053$; Lang Ping: USA +0.88, CHN +0.10). \textbf{Dynamic Event-Study} verifies a sharp onset jump from mild pre-hiring dips ($\tau=0$: $+2.45$, $\tau=+1$: $+2.53$ medals), while \textbf{Staggered DID} (+1.93 Total, $p=1.14\times 10^{-69}$) and covariate-balanced \textbf{IPW-DID} (+1.62 Total, Max SMD $1.40 \to 0.72$, $p=5.99\times 10^{-89}$) corroborate robust causal gains. Using our \textbf{CIOS} index, we target USA Rowing (+1.42) and Judo (+1.58), Brazil Athletics (+1.79) and Aquatics (+1.50), and India Athletics (+1.84) and Shooting (+1.30).
 
-\par\smallskip\noindent\textbf{Problem 3 (NOC Strategic Allocation).} Our HHI--vulnerability matrix, host Legacy Retention Rate (mean 34.93\%, median \textbf{71.83\%}), and female medal efficiency analysis (global female share rising from 29.43\% in 1988 to \textbf{49.12\%} in 2024; $\text{FME}\ge 1.0$ averaging +3.27 vs.\ +1.18 growth) yield an actionable four-pillar playbook for National Olympic Committees.}
-\newcommand{\KeywordsText}{Olympic Medal Forecasting; Conformal Bootstrap; Poisson--Binomial Distribution; Synthetic Control; Difference-in-Differences; Strategic Resource Allocation}
+\par\smallskip\noindent\textbf{Problem 3 (Executive NOC Playbook).} Synthesizing HHI--vulnerability quadrants, host Legacy Retention Rates (median \textbf{71.83\%}), and Female Medal Efficiency ($\text{FME}\ge 1.0$: +3.27 vs.\ +1.18 medal growth), we deliver a tiered Executive Memorandum for 2028 NOC resource allocation.}
+\newcommand{\KeywordsText}{PODIUM Framework; Conformal Bootstrap; Exact TreeSHAP; Poisson--Binomial; Event-Study \& IPW-DID; NOC Playbook}
 
 % ======== Page Header ========
 \fancyhf{}
@@ -68,7 +73,7 @@
 
 \captionsetup{font=small,labelfont=bf,skip=4pt}
 \setlength{\parindent}{1.5em}
-\linespread{1.08}
+\linespread{1.05}
 
 % ======== Code Block ========
 \lstset{
@@ -101,9 +106,9 @@
 \vspace{0.45em}
 \begin{center}\textbf{\large Summary}\end{center}
 \vspace{0.2em}
-{\fontsize{11.2pt}{13.1pt}\selectfont
+{\fontsize{10.5pt}{12.1pt}\selectfont
 \noindent\SummaryText
-\vspace{0.4em}
+\vspace{0.35em}
 \par\noindent\textbf{Keywords:} \KeywordsText
 }
 \newpage

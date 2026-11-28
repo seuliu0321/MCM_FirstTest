@@ -1,0 +1,73 @@
+NOC,Feature,Label,SHAP_Value,Raw_Feature_Value,Base_Value_Phi0,GBRT_Pred_2028
+USA,gold_ema,Gold EMA (4-Games),34.1449,41.7391,4.6853,113.3335
+USA,total_ema,Total EMA (4-Games),60.3721,118.9257,4.6853,113.3335
+USA,gold_lag1,Prior Gold (t-4),0.8481,40.0,4.6853,113.3335
+USA,total_lag1,Prior Total (t-4),0.6333,126.0,4.6853,113.3335
+USA,gold_mom,Gold Momentum,0.5517,1.0,4.6853,113.3335
+USA,total_mom,Total Momentum,0.0091,13.0,4.6853,113.3335
+USA,gold_std3,Gold Volatility (3-Games),-0.6242,3.0912,4.6853,113.3335
+USA,total_std3,Total Volatility (3-Games),1.2946,5.3541,4.6853,113.3335
+USA,log_athletes_lag1,Log Athletes (t-4),0.612,6.4297,4.6853,113.3335
+USA,log_entries_lag1,Log Entries (t-4),1.697,6.7511,4.6853,113.3335
+USA,sports_count_lag1,Sport Breadth (t-4),0.8429,31.0,4.6853,113.3335
+USA,conv_rate_lag1,Medal Conversion Rate (t-4),-0.6833,0.2032,4.6853,113.3335
+USA,female_share_lag1,Female Athlete Share (t-4),0.8003,0.5281,4.6853,113.3335
+USA,medal_history_ratio,Historical Medal Frequency,0.8359,1.0,4.6853,113.3335
+USA,host_pre,Pre-Host Flag (t+4),-0.0251,0.0,4.6853,113.3335
+USA,host_curr,Current Host Flag (t),5.7152,1.0,4.6853,113.3335
+USA,host_post,Post-Host Flag (t-4),0.0,0.0,4.6853,113.3335
+USA,event_exposure,Programme Event Exposure,1.6237,31.9576,4.6853,113.3335
+CHN,gold_ema,Gold EMA (4-Games),28.7599,36.809,4.6853,89.2504
+CHN,total_ema,Total EMA (4-Games),49.9322,86.783,4.6853,89.2504
+CHN,gold_lag1,Prior Gold (t-4),0.8787,40.0,4.6853,89.2504
+CHN,total_lag1,Prior Total (t-4),0.5313,91.0,4.6853,89.2504
+CHN,gold_mom,Gold Momentum,0.5146,2.0,4.6853,89.2504
+CHN,total_mom,Total Momentum,-0.5121,2.0,4.6853,89.2504
+CHN,gold_std3,Gold Volatility (3-Games),0.8406,6.1824,4.6853,89.2504
+CHN,total_std3,Total Volatility (3-Games),0.1176,9.4634,4.6853,89.2504
+CHN,log_athletes_lag1,Log Athletes (t-4),1.3337,5.9839,4.6853,89.2504
+CHN,log_entries_lag1,Log Entries (t-4),1.4396,6.3767,4.6853,89.2504
+CHN,sports_count_lag1,Sport Breadth (t-4),1.1351,30.0,4.6853,89.2504
+CHN,conv_rate_lag1,Medal Conversion Rate (t-4),-1.3537,0.2292,4.6853,89.2504
+CHN,female_share_lag1,Female Athlete Share (t-4),0.4893,0.6116,4.6853,89.2504
+CHN,medal_history_ratio,Historical Medal Frequency,0.8228,1.0,4.6853,89.2504
+CHN,host_pre,Pre-Host Flag (t+4),-0.0264,0.0,4.6853,89.2504
+CHN,host_curr,Current Host Flag (t),-0.1505,0.0,4.6853,89.2504
+CHN,host_post,Post-Host Flag (t-4),0.0,0.0,4.6853,89.2504
+CHN,event_exposure,Programme Event Exposure,-0.1877,23.4659,4.6853,89.2504
+GBR,gold_ema,Gold EMA (4-Games),13.2734,20.3106,4.6853,64.6441
+GBR,total_ema,Total EMA (4-Games),37.8504,65.0831,4.6853,64.6441
+GBR,gold_lag1,Prior Gold (t-4),-0.0879,14.0,4.6853,64.6441
+GBR,total_lag1,Prior Total (t-4),0.5385,65.0,4.6853,64.6441
+GBR,gold_mom,Gold Momentum,-0.7387,-8.0,4.6853,64.6441
+GBR,total_mom,Total Momentum,0.0613,1.0,4.6853,64.6441
+GBR,gold_std3,Gold Volatility (3-Games),2.3739,5.3541,4.6853,64.6441
+GBR,total_std3,Total Volatility (3-Games),0.8421,1.2472,4.6853,64.6441
+GBR,log_athletes_lag1,Log Athletes (t-4),1.7991,5.8406,4.6853,64.6441
+GBR,log_entries_lag1,Log Entries (t-4),1.6297,6.2804,4.6853,64.6441
+GBR,sports_count_lag1,Sport Breadth (t-4),-0.0176,24.0,4.6853,64.6441
+GBR,conv_rate_lag1,Medal Conversion Rate (t-4),0.6663,0.189,4.6853,64.6441
+GBR,female_share_lag1,Female Athlete Share (t-4),1.0008,0.5047,4.6853,64.6441
+GBR,medal_history_ratio,Historical Medal Frequency,0.8202,1.0,4.6853,64.6441
+GBR,host_pre,Pre-Host Flag (t+4),-0.0085,0.0,4.6853,64.6441
+GBR,host_curr,Current Host Flag (t),-0.2282,0.0,4.6853,64.6441
+GBR,host_post,Post-Host Flag (t-4),0.0,0.0,4.6853,64.6441
+GBR,event_exposure,Programme Event Exposure,0.1839,23.2,4.6853,64.6441
+FRA,gold_ema,Gold EMA (4-Games),1.6196,12.6733,4.6853,46.5402
+FRA,total_ema,Total EMA (4-Games),33.6587,48.0617,4.6853,46.5402
+FRA,gold_lag1,Prior Gold (t-4),0.0033,16.0,4.6853,46.5402
+FRA,total_lag1,Prior Total (t-4),0.5843,64.0,4.6853,46.5402
+FRA,gold_mom,Gold Momentum,1.219,6.0,4.6853,46.5402
+FRA,total_mom,Total Momentum,0.7956,31.0,4.6853,46.5402
+FRA,gold_std3,Gold Volatility (3-Games),-0.3259,2.8284,4.6853,46.5402
+FRA,total_std3,Total Volatility (3-Games),0.3361,13.0213,4.6853,46.5402
+FRA,log_athletes_lag1,Log Athletes (t-4),0.9403,6.4003,4.6853,46.5402
+FRA,log_entries_lag1,Log Entries (t-4),1.6697,6.6871,4.6853,46.5402
+FRA,sports_count_lag1,Sport Breadth (t-4),0.5697,32.0,4.6853,46.5402
+FRA,conv_rate_lag1,Medal Conversion Rate (t-4),-0.4419,0.1063,4.6853,46.5402
+FRA,female_share_lag1,Female Athlete Share (t-4),1.2025,0.5031,4.6853,46.5402
+FRA,medal_history_ratio,Historical Medal Frequency,0.832,1.0,4.6853,46.5402
+FRA,host_pre,Pre-Host Flag (t+4),-0.0284,0.0,4.6853,46.5402
+FRA,host_curr,Current Host Flag (t),-0.2511,0.0,4.6853,46.5402
+FRA,host_post,Post-Host Flag (t-4),0.0,1.0,4.6853,46.5402
+FRA,event_exposure,Programme Event Exposure,-0.5286,16.471,4.6853,46.5402

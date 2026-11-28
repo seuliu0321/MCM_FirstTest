@@ -1,0 +1,5 @@
+Covariate,SMD_Before,SMD_After_IPW
+mean_log_events,0.5848,0.2301
+mean_log_ath,1.3955,0.7224
+mean_log_T_other,0.9213,0.4932
+pre_medal_mean,0.4603,0.2103

@@ -26,13 +26,13 @@ To evaluate structural robustness, we conduct multi-dimensional sensitivity test
   \end{tabular}}
 \end{table}
 
-Across $\gamma \in [0.50, 0.90]$ and training horizons spanning 1960--2024 through 1992--2024 (including the full $4 \times 4$ joint response surface in Figure~\ref{fig:fig10_sens}a), Total OOF RMSE remains tightly bounded between 2.709 and 2.914, 2024 empirical coverage holds near nominal 95\% (94.12\%--97.55\%), and Top-3 podium ordering (USA > CHN > GBR) is completely invariant.
+Across $\gamma \in [0.50, 0.90]$ and training horizons spanning 1960--2024 through 1992--2024 (Figure~\ref{fig:fig10_sens}a), Total OOF RMSE remains tightly bounded between 2.709 and 2.914, empirical coverage holds near nominal 95\% (94.12\%--97.55\%), and Top-3 podium ordering (USA > CHN > GBR) is invariant.
 
-We further examine two plausible 2028 structural scenarios without altering training data: (i) an \textbf{LA28 Expansion (+18 Events, 347 Total)} scenario incorporating newly announced sports (Baseball/Softball, Cricket, Flag Football, Lacrosse, Squash) \cite{la28}, which lifts the USA projection from 123.14 to \textbf{133.63}, Japan to 53.03, and India from 5.10 to 6.98; and (ii) a \textbf{Russia/ROC Reinstatement} scenario allocating 60 medals back to a returning Russian team from the conserved global pool, shifting USA and China baseline totals proportionally to 116.05 and 83.08. Finally, tightening the coaching breakpoint threshold from $Z \ge 2.0$ ($n=196$) to $Z \ge 2.5$ ($n=132$) and $Z \ge 3.0$ ($n=85$) increases the Staggered DID estimate monotonically from \textbf{+1.93} to \textbf{+2.16} and \textbf{+2.46} medals/Games (all $p < 10^{-42}$), confirming that the causal coach effect is robust to threshold selection.
+Complementing parameter checks, our \textbf{5-Group Feature Ablation} (Figure~\ref{fig:fig10_sens}b) demonstrates hierarchical necessity across all feature blocks: removing historical EMA \& lags degrades Total OOF RMSE most severely ($\Delta\text{RMSE} = \mathbf{+0.399}$, rising to 3.215), followed by dropping 3-stage host indicators ($+0.193$), momentum \& volatility ($+0.140$), delegation size \& breadth ($+0.060$), and programme exposure ($+0.019$). Conversely, feeding lagged Problem~2 coach breakpoints into Problem~1 (\textbf{Closed-Loop PODIUM}) cuts OOF RMSE by $\mathbf{-0.102}$ (to \textbf{2.715}). Meanwhile, our 2028 scenario probes (Figure~\ref{fig:fig10_sens}c) lift USA from 123.14 to \textbf{133.63} under LA28 +18 expansion (347 events) and shift USA/CHN to 116.05/83.08 under a 60-medal RUS/ROC return, while tightening the coaching threshold from $Z \ge 2.0$ ($n=196$) to $Z \ge 3.0$ ($n=85$, Figure~\ref{fig:fig10_sens}d) increases DID ATT monotonically from \textbf{+1.93} to \textbf{+2.46} medals/Games (all $p < 10^{-42}$).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{../../../figures/fig10_sensitivity_analysis.pdf}
-  \caption{Joint 2D $(\gamma \times \text{Window})$ RMSE surface (a), 2028 scenario shifts (b), and coach $Z$-threshold stability (c).}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig10_sensitivity_analysis.pdf}
+  \caption{Joint 2D $(\gamma \times \text{Window})$ RMSE surface (a), 5-group feature ablation \& closed-loop coach gain (b), 2028 scenario shifts (c), and coach $Z$-threshold stability (d).}
   \label{fig:fig10_sens}
 \end{figure}

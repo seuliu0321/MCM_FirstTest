@@ -3,7 +3,9 @@
 \subsection{Background and Problem Statement}
 The Summer Olympic Games represent both the pinnacle of athletic competition and a complex, dynamic system shaped by institutional investment, event structures, home-nation mobilization, and coaching expertise. In Paris 2024, the United States topped the overall medal standings with 126 medals and tied China at 40 Gold medals, while host nation France surged to 64 total medals (up from 33 in Tokyo 2020) and four sovereign nations---Albania, Cabo Verde, Dominica, and Saint Lucia---secured their first-ever Olympic medals \cite{olympics2024}. Conventional forecasts issued shortly before an edition typically rely on athlete-level entry lists and pre-Games market odds. By contrast, forecasting Los Angeles 2028 four years in advance, using strictly historical Olympic datasets, demands a structural framework capable of capturing momentum, uncertainty, zero-medal breakthrough probabilities, programme adjustments, and latent coaching interventions.
 
-Strictly adhering to the problem mandate, our models are trained exclusively on the five official historical files: country medal tables (\texttt{1896--2024}), athlete-event participations (\texttt{252,565} records), host cities (\texttt{1896--2032}), and Olympic programme event counts (\texttt{1896--2024}). External biographical sources are used solely for factual validation of historical coaching tenures and scenario context \cite{langping,karolyi,la28}. We structure our solution around three overarching modeling problems:
+Strictly adhering to the problem mandate, our models are trained exclusively on the five official historical files: country medal tables (\texttt{1896--2024}), athlete-event participations (\texttt{252,565} records), host cities (\texttt{1896--2032}), and Olympic programme event counts (\texttt{1896--2024}). External biographical sources are used solely for factual validation of historical coaching tenures and scenario context \cite{langping,karolyi,la28}.
+
+\par\smallskip\noindent\textbf{Literature Gaps and the PODIUM Framework.} Prior medal-table studies suffer from three recurring limitations: (1) macroeconomic GDP/population regressions \cite{bernard2004} violate COMAP's official-dataset-only boundary and miss programme churn; (2) standalone black-box learners rarely supply calibrated prediction intervals, probability-of-rank volatility, or feature-level explainability; and (3) raw host or coaching comparisons conflate discipline-specific breakthroughs with concurrent national funding surges. To bridge these gaps, we build the unified \textbf{PODIUM} (\textit{Predictive, Olympic, Dynamic, Interpretable, Uncertainty-Calibrated Modeling}) architecture around three coupled problems:
 \begin{enumerate}
   \item \textbf{Medal Forecasting, Zero-Medal Breakthroughs, and Event-Programme Mechanisms (Problem 1)}: Construct a calibrated country-level prediction model for Gold and Total medals with rigorous uncertainty intervals, forecast Los Angeles 2028 standings alongside projected risers and decliners, estimate the distribution and odds of first-time medalists among zero-medal nations, and quantify how the Sport--Discipline--Event (SDE) structure and host-selected sports shape outcomes.
   \item \textbf{Causal Identification and Investment in the ``Great Coach'' Effect (Problem 2)}: Detect latent coaching-driven breakthroughs without explicit coach labels, validate the detector against landmark historical coaching movements (Lang Ping and Béla Károlyi), quantify average medal contributions, and recommend targeted sport investments for three representative nations.
@@ -21,16 +23,16 @@ Furthermore, in the athlete dataset (\texttt{252,565} rows), we remove the unoff
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\textwidth]{../../../figures/fig0_olympic_eda_hook.pdf}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig0_olympic_eda_hook.pdf}
   \caption{Historical Olympic expansion and post-1988 stationarity window (a); 2024 delegation footprint and breakthrough probability across the 65 zero-medal sovereign NOCs (b).}
   \label{fig:eda_hook}
 \end{figure}
 
-Figure~\ref{fig:roadmap} summarizes the end-to-end modeling architecture linking data engineering to all three problems.
+Figure~\ref{fig:roadmap} summarizes the end-to-end \textbf{PODIUM} architecture linking six-step data sanitization, coupled predictive and causal modules with closed-loop coach shock feedback, multi-dimensional validation, and executive NOC guidance.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\textwidth]{../../../figures/fig_roadmap.pdf}
-  \caption{Overall modeling roadmap linking IOC data sanitization, coupled modeling pillars, validation, and NOC strategy.}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig_roadmap.pdf}
+  \caption{The PODIUM coupled modeling architecture linking data sanitization, closed-loop forecasting and causal coaching pillars, ablation validation, and NOC strategy.}
   \label{fig:roadmap}
 \end{figure}

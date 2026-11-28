@@ -3,7 +3,9 @@
 \subsection{问题背景与重述}
 夏季奥运会奖牌榜是各国竞技体育长期投入、赛程设项演变、东道主效应以及教练团队水平的综合体现。在 2024 年巴黎奥运会上，美国以 126 枚总奖牌居首并在金牌榜上与中国同获 40 金；东道主法国总奖牌跃升至 64 枚；阿尔巴尼亚、佛得角、多米尼克和圣卢西亚四个主权国家首次斩获奥运奖牌 \cite{olympics2024}。如何在仅利用历史奥运档案的前提下，提前四年对 2028 年洛杉矶奥运会进行系统性建模预测与机理剖析，是本文解决的核心问题。
 
-严格遵守赛题“仅使用官方数据集建模”的边界约束，本文所有模型训练与实证计算均仅基于官方提供的五份数据文件（1896--2024 年奖牌榜、252,565 条运动员参赛记录、主办城市表及赛程设项表），外部资料仅用于核查郎平与 Béla Károlyi 执教历史与 2028 赛程情景背景 \cite{langping,karolyi,la28}。我们将全部要求凝练为三个核心问题：
+严格遵守赛题“仅使用官方数据集建模”的边界约束，本文所有模型训练与实证计算均仅基于官方提供的五份数据文件（1896--2024 年奖牌榜、252,565 条运动员参赛记录、主办城市表及赛程设项表），外部资料仅用于核查郎平与 Béla Károlyi 执教历史与 2028 赛程情景背景 \cite{langping,karolyi,la28}。
+
+\par\smallskip\noindent\textbf{文献缺口与 PODIUM 建模框架：}现有奥运预测研究普遍存在三类结构性缺口：（1）依赖宏观 GDP/人口的计量模型 \cite{bernard2004} 违背赛题“仅用官方历史数据”限制且忽略赛程增减；（2）单一黑箱机器学习器往往缺乏异方差区间校准、排名波动概率与特征归因透明度；（3）简单的名帅前后对比易与国家整体拨款激增相混淆。为此，本文提出耦合闭环的 \textbf{PODIUM}（Predictive, Olympic, Dynamic, Interpretable, Uncertainty-Calibrated Modeling）体系，系统应对三大问题：
 \begin{enumerate}
   \item \textbf{奖牌预测、破零突破与项目设项机理（问题一）}：建立包含不确定性区间与回测校验的国家金牌与总奖牌预测模型，给出 2028 年完整预测及升降榜；预测历史零奖牌代表团的首次夺牌数量与赔率；并量化 Sport--Discipline--Event（SDE）设项体系与东道主选项目的边际效应。
   \item \textbf{“名帅效应”实证识别与投资决策（问题二）}：在无教练字段条件下识别由名帅引入引发的结构性跃升，利用历史真值案例检验并量化平均贡献，进而为三个代表性国家推荐最具潜力的引帅项目及预期增量。
@@ -17,16 +19,16 @@
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\textwidth]{../../../figures/fig0_olympic_eda_hook.pdf}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig0_olympic_eda_hook.pdf}
   \caption{百年奥运设项扩张与 1988 年后现代稳态窗（a）；65 个零奖牌主权国参赛规模与破零概率分布（b）}
   \label{fig:zh_eda_hook}
 \end{figure}
 
-图~\ref{fig:zh_roadmap} 展示了本文的总体技术路线（全部英文矢量图由中英文两版共用）。
+图~\ref{fig:zh_roadmap} 展示了 \textbf{PODIUM} 总体耦合技术路线（全部英文矢量图由中英文两版共用）。
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\textwidth]{../../../figures/fig_roadmap.pdf}
-  \caption{本文总体建模技术路线图（含数据清洗、三大建模支柱、检验反馈与奥委会战略输出）}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig_roadmap.pdf}
+  \caption{PODIUM 耦合建模技术路线图（含六步清洗、闭环名帅反馈、消融检验与奥委会战略输出）}
   \label{fig:zh_roadmap}
 \end{figure}

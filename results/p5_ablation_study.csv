@@ -1,0 +1,6 @@
+Ablation,OOF_RMSE,Delta_RMSE,OOF_MAE,OOF_R2
+Drop Historical EMA & Lags,3.2153,0.3993,1.543,0.9428
+Drop 3-Stage Host Flags,3.0092,0.1932,1.5094,0.9499
+Drop Momentum & Volatility,2.9558,0.1398,1.5192,0.9517
+Drop Delegation & Breadth,2.8762,0.0602,1.4888,0.9542
+Drop Programme Exposure,2.8353,0.0193,1.4716,0.9555

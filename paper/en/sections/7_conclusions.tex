@@ -1,12 +1,29 @@
-\section{Conclusions}
+\section{Conclusions and Strategic Memorandum}
 
-We present an integrated, fully reproducible quantitative framework for forecasting Olympic medal tables, evaluating breakthrough odds, isolating event-programme dynamics, and measuring causal coaching effects using strictly official IOC historical records. Our ensemble model achieves high out-of-sample accuracy (Total $R^2 = 0.956$, Gold $R^2 = 0.909$) and calibrated 95\% prediction intervals, forecasting the United States to lead Los Angeles 2028 with 51.09 Gold and 123.14 Total medals while France experiences a -18.30 post-host regression. Among the 65 active zero-medal sovereign nations, we project 1.97 first-time medalists (95\% CI $[0, 5]$, mode 2), led by Lebanon (10.51\%) and Angola (9.38\%).
+\subsection{Synthesis of Principal Findings}
+We present the \textbf{PODIUM} framework---an end-to-end quantitative architecture trained strictly on official IOC records to forecast medal tables, evaluate first-medal odds, isolate SDE programme dynamics, and identify causal coaching returns. Our convex ensemble outperforms Hurdle and Fractional-Share benchmarks (Total $R^2=0.956$, RMSE $=2.816$; dropping to \textbf{2.715} with closed-loop coach feedback), while Exact TreeSHAP reveals the structural drivers behind our 2028 projections: the United States leads with \textbf{51.09 Gold} and \textbf{123.14 Total} medals ($P(\#1)=96.9\%$), whereas France reverts \textbf{-18.30 Total} post-hosting. Exact Poisson--Binomial DP forecasts \textbf{1.97} first-time medalists across 65 zero-medal nations (mode 2), led by Lebanon (10.51\%) and Angola (9.38\%). Across 196 non-host structural breakpoints, Synthetic Control, Dynamic Event-Study, Staggered DID (+1.926 Total), and IPW-DID (+1.616 Total) establish robust causal coaching gains.
 
-Causal analysis confirms that elite coaching transfers produce substantial, statistically robust returns averaging +1.926 Total and +0.676 Gold medals per Games. Figure~\ref{fig:noc_playbook} synthesizes these quantitative findings into a four-pillar operational playbook for National Olympic Committees: (i) diversify portfolios away from high-volatility single-sport dependence, (ii) convert host-cycle investments into multi-year athlete pipelines to preserve above-median Legacy Retention Rates, (iii) leverage female individual-sport efficiency, and (iv) deploy targeted coaching acquisitions in high-CIOS disciplines such as Rowing for the USA (+1.42), Athletics for Brazil (+1.79), and Athletics for India (+1.84).
+\subsection{Executive Memorandum to National Olympic Committees}
 
-\begin{figure}[H]
+\begin{tcolorbox}[colback=mcmnavy!3, colframe=mcmnavy, boxrule=0.8pt, arc=3pt, left=7pt, right=7pt, top=5pt, bottom=5pt,
+  title=\textbf{\small EXECUTIVE MEMORANDUM TO NOCs: 2028 RESOURCE PLAYBOOK}]
+\small
+\textbf{TO:} Technical Directors \& Olympic Performance Boards \hfill \textbf{FROM:} Team \#2500001 (PODIUM)\\
+\textbf{SUBJECT:} Tiered Investment Directives for the Los Angeles 2028 Olympiad
+\vspace{3pt}\hrule\vspace{4pt}
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+  \item \textbf{Tier I --- LA28 Host (USA): Lock Post-Games Youth Pipelines \& Close Conversion Deficits.} Although home advantage adds $+5.72$ TreeSHAP medals ($P(\#1)=96.9\%$), avoiding Athens-style post-host collapse ($\text{LRR}=-333.3\%$) requires locking LA28 funding into 8-year youth pipelines alongside targeted coaching hires in \textbf{Rowing} ($\text{CIOS}=0.647$, \textbf{+1.42} medals) and \textbf{Judo} (\textbf{+1.58}).
+  \item \textbf{Tier II --- Post-Host \& Established Powers (FRA, GBR, JPN): Hedge Churn \& Hangover.} France faces a $-18.30$ post-host reversion; preserving podium contention requires diversifying away from volatile disciplines ($V_c < 0.07$, GBR $\text{HHI}=0.093$) and retaining technical-director continuity to cushion event cuts.
+  \item \textbf{Tier III --- Rising Contenders (BRA, IND): Awaken High-Pool Sleeping Giants.} Both nations display massive athlete scale with low conversion in \textbf{Athletics} (BRA $\text{CIOS}=0.828$, \textbf{+1.79}; IND $\text{CIOS}=0.809$, \textbf{+1.84}). Prioritizing elite Athletics/Aquatics coaching hires alongside women's individual pathways ($\text{FME}\ge 1.0$) delivers near-triple medal growth (+3.27 vs.\ +1.18).
+  \item \textbf{Tier IV --- 65 Zero-Medal Frontier NOCs (LBN, ANG, PLE): Focus Multi-Sport Combat/Individual Portfolios.} Zero-medal breakthroughs scale sharply once delegations reach $\ge 5$ disciplines. Rather than spreading funds into team sports, frontier NOCs should back individual/combat qualifiers (Taekwondo, Judo, Athletics) matching Lebanon (10.51\%) and Angola (9.38\%).
+\end{enumerate}
+\end{tcolorbox}
+
+Figure~\ref{fig:noc_playbook} visualizes the empirical thresholds underpinning these four operational pillars.
+
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.96\textwidth]{../../../figures/fig_noc_playbook.pdf}
-  \caption{Four-pillar NOC strategic action playbook synthesizing empirical thresholds and 2028 coaching targets.}
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig_noc_playbook.pdf}
+  \caption{Four-pillar NOC strategic action playbook synthesizing empirical benchmarks and 2028 coaching targets.}
   \label{fig:noc_playbook}
 \end{figure}

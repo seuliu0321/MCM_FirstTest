@@ -1050,5 +1050,195 @@
         "p_value": 7.136556236056389e-43
       }
     ]
+  },
+  "model_upgrades": {
+    "shap": {
+      "phi_0": 4.6853,
+      "top5_global_shap": [
+        {
+          "Feature": "total_ema",
+          "Label": "Total EMA (4-Games)",
+          "Mean_Abs_SHAP": 3.5227
+        },
+        {
+          "Feature": "gold_ema",
+          "Label": "Gold EMA (4-Games)",
+          "Mean_Abs_SHAP": 1.3214
+        },
+        {
+          "Feature": "medal_history_ratio",
+          "Label": "Historical Medal Frequency",
+          "Mean_Abs_SHAP": 0.7033
+        },
+        {
+          "Feature": "total_lag1",
+          "Label": "Prior Total (t-4)",
+          "Mean_Abs_SHAP": 0.3754
+        },
+        {
+          "Feature": "log_athletes_lag1",
+          "Label": "Log Athletes (t-4)",
+          "Mean_Abs_SHAP": 0.344
+        }
+      ]
+    },
+    "benchmarks": [
+      {
+        "Model": "Two-Stage Hurdle (Logit x Pos-Ridge)",
+        "MAE": 1.5449543199981295,
+        "RMSE": 3.030541631271451,
+        "R2": 0.9491781283681981,
+        "Spearman": 0.7915365561473862
+      },
+      {
+        "Model": "Fractional-Share Conservation",
+        "MAE": 1.6120333637405833,
+        "RMSE": 3.214715303456759,
+        "R2": 0.9428132808488393,
+        "Spearman": 0.74769747301122
+      },
+      {
+        "Model": "PODIUM SLSQP Ensemble (Ours)",
+        "MAE": 1.4628825159044356,
+        "RMSE": 2.816015119009223,
+        "R2": 0.9561186368261984,
+        "Spearman": 0.7787605740528009
+      }
+    ],
+    "closed_loop": [
+      {
+        "Setting": "Baseline PODIUM Ensemble",
+        "MAE": 1.4628825159044356,
+        "RMSE": 2.816015119009223,
+        "R2": 0.9561186368261984,
+        "Spearman": 0.7787605740528009,
+        "Delta_RMSE": 0.0
+      },
+      {
+        "Setting": "+ Lagged Coach Breakpoint (Closed-Loop)",
+        "MAE": 1.396022091329107,
+        "RMSE": 2.7145219182051763,
+        "R2": 0.9592247294360554,
+        "Spearman": 0.7762851705453104,
+        "Delta_RMSE": -0.1015
+      }
+    ],
+    "ablation": [
+      {
+        "Ablation": "Drop Historical EMA & Lags",
+        "OOF_RMSE": 3.2153,
+        "Delta_RMSE": 0.3993,
+        "OOF_MAE": 1.543,
+        "OOF_R2": 0.9428
+      },
+      {
+        "Ablation": "Drop 3-Stage Host Flags",
+        "OOF_RMSE": 3.0092,
+        "Delta_RMSE": 0.1932,
+        "OOF_MAE": 1.5094,
+        "OOF_R2": 0.9499
+      },
+      {
+        "Ablation": "Drop Momentum & Volatility",
+        "OOF_RMSE": 2.9558,
+        "Delta_RMSE": 0.1398,
+        "OOF_MAE": 1.5192,
+        "OOF_R2": 0.9517
+      },
+      {
+        "Ablation": "Drop Delegation & Breadth",
+        "OOF_RMSE": 2.8762,
+        "Delta_RMSE": 0.0602,
+        "OOF_MAE": 1.4888,
+        "OOF_R2": 0.9542
+      },
+      {
+        "Ablation": "Drop Programme Exposure",
+        "OOF_RMSE": 2.8353,
+        "Delta_RMSE": 0.0193,
+        "OOF_MAE": 1.4716,
+        "OOF_R2": 0.9555
+      }
+    ],
+    "econometrics": {
+      "event_study_pretrend_wald": 11.041,
+      "event_study_pretrend_p": 0.004,
+      "event_study_coefs": [
+        {
+          "tau": -3,
+          "label": "t0-12",
+          "coef": -0.3813,
+          "se": 0.1184,
+          "ci_lo": -0.6133,
+          "ci_hi": -0.1493,
+          "p_value": 0.0012751491009939727
+        },
+        {
+          "tau": -2,
+          "label": "t0-8",
+          "coef": -0.2425,
+          "se": 0.0937,
+          "ci_lo": -0.4261,
+          "ci_hi": -0.0588,
+          "p_value": 0.00965988479823935
+        },
+        {
+          "tau": -1,
+          "label": "t0-4 (Ref)",
+          "coef": 0.0,
+          "se": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "p_value": 1.0
+        },
+        {
+          "tau": 0,
+          "label": "t0 (Onset)",
+          "coef": 2.4461,
+          "se": 0.1145,
+          "ci_lo": 2.2216,
+          "ci_hi": 2.6705,
+          "p_value": 3.212853071891616e-101
+        },
+        {
+          "tau": 1,
+          "label": "t0+4",
+          "coef": 2.5343,
+          "se": 0.1181,
+          "ci_lo": 2.3029,
+          "ci_hi": 2.7657,
+          "p_value": 3.26530518892748e-102
+        },
+        {
+          "tau": 2,
+          "label": "t0+8",
+          "coef": 1.3142,
+          "se": 0.1493,
+          "ci_lo": 1.0215,
+          "ci_hi": 1.6068,
+          "p_value": 1.345186612147633e-18
+        }
+      ],
+      "ipw_balance_max_smd_before": 1.3955,
+      "ipw_balance_max_smd_after": 0.7224,
+      "ipw_did_estimates": [
+        {
+          "Outcome": "Total_Sport_Medals",
+          "IPW_DID_ATT": 1.6159,
+          "Std_Err": 0.0808,
+          "CI95_lo": 1.4575,
+          "CI95_hi": 1.7743,
+          "p_value": 5.988561984721581e-89
+        },
+        {
+          "Outcome": "Gold_Sport_Medals",
+          "IPW_DID_ATT": 0.5432,
+          "Std_Err": 0.0482,
+          "CI95_lo": 0.4489,
+          "CI95_hi": 0.6376,
+          "p_value": 1.621889152921703e-29
+        }
+      ]
+    }
   }
 }

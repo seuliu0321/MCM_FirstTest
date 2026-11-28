@@ -443,6 +443,31 @@ def run_problem1_medals(gamma: float = 0.65, start_year: int = 1988, save_output
         proj_df.to_csv(RESULTS_DIR / "p1_2028_projections.csv", index=False)
         movers_df.to_csv(RESULTS_DIR / "p1_movers_2024_2028.csv", index=False)
 
+        # Save B=2000 bootstrap Total medal paths for Top 10 NOCs & compute 2028 Rank Volatility
+        top10_nocs = proj_df["NOC"].head(10).tolist()
+        noc_to_idx = {n: i for i, n in enumerate(test_2028["NOC"].tolist())}
+        boot_top10 = pd.DataFrame({n: np.round(boot_tot[:, noc_to_idx[n]], 3) for n in top10_nocs})
+        boot_top10.to_csv(RESULTS_DIR / "p1_2028_boot_samples.csv", index=False)
+
+        # Compute simulated ranks across all sovereign NOCs in each of B=2000 bootstrap worlds
+        # Rank descending by boot_tot (ties broken by mean)
+        ranks_all = np.argsort(-np.argsort(-boot_tot, axis=1), axis=1) + 1
+        # Exact rank: number of nations strictly greater + 1
+        rank_vol_rows = []
+        for n in top10_nocs:
+            j = noc_to_idx[n]
+            col_tot = boot_tot[:, j][:, None]
+            r_vec = 1 + np.sum(boot_tot > col_tot, axis=1)
+            rank_vol_rows.append({
+                "NOC": n,
+                "Median_Rank_Total": int(np.median(r_vec)),
+                "P_Rank1": round(float(np.mean(r_vec == 1)), 4),
+                "P_Top3": round(float(np.mean(r_vec <= 3)), 4),
+                "P_Top5": round(float(np.mean(r_vec <= 5)), 4),
+                "P_Top10": round(float(np.mean(r_vec <= 10)), 4),
+            })
+        pd.DataFrame(rank_vol_rows).to_csv(RESULTS_DIR / "p1_2028_rank_volatility.csv", index=False)
+
         # Generate Figures 1, 2, 3
         plot_fig1_backtest(oof_store, backtest_df)
         plot_fig2_2028_projections(proj_df)
