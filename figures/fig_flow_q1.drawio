@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Problem 1 Flow" id="flow-q1">
+    <mxGraphModel dx="1380" dy="620" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="540">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="a1" value="Leak-Free Feature Panel (t' &lt; t)&#xa;EMA(γ=0.65) • Momentum • Host • Exposure" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1B365D;strokeColor=#0F2342;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="35" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="Three Diverse Base Learners&#xa;M1: NB-GLM  |  M2: RidgeCV  |  M3: GBRT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#1B365D;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="142" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="Expanding-Window CV (2012–2024)&#xa;SLSQP Convex Weights (w1 + w2 + w3 = 1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#1B365D;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="250" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="a4" value="Conservation &amp; Conformal Bootstrap&#xa;T ≥ G ≥ 0 • ΣGold=329 • B=2000 → 95% PI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#2A9D8F;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="360" width="400" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="Zero-Medal Sovereign Risk Set (N = 65)&#xa;Exclude AIN / EOR / ROC / EUN / IOA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1B365D;strokeColor=#0F2342;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="35" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="Prior-Calibrated L2 Logistic Model&#xa;Team Size • Indiv Share • Appearances" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E7;strokeColor=#E9A825;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="142" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="Exact Poisson-Binomial DP (O(N²))&#xa;PMF P(K=k) • E[K]=1.97 • 95% CI [0, 5]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E7;strokeColor=#E9A825;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="250" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="b4" value="100k Monte Carlo Check &amp; Odds&#xa;Country Odds &amp; Candidate Ranking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#2A9D8F;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="360" width="400" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1" value="SDE Panel (Country × Sport × Year)&#xa;Dedup Team Medals • Canonical Sport" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1B365D;strokeColor=#0F2342;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="35" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="Two-Way FE Log Regression&#xa;Clustered SE • β1 Events • β2 Host • β3 New" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECE8;strokeColor=#C84B31;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="142" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="Advantage &amp; Concentration Metrics&#xa;RCA Index • Medal Share w_cs • HHI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECE8;strokeColor=#C84B31;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="250" width="400" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4" value="2028 Projections &amp; Movers Output&#xa;Risers/Decliners &amp; Host Decomposition" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#2A9D8F;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="360" width="400" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="ea1" style="strokeColor=#1B365D;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="a1" target="a2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ea2" style="strokeColor=#1B365D;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="a2" target="a3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ea3" style="strokeColor=#2A9D8F;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="a3" target="a4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="eb1" style="strokeColor=#E9A825;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="b1" target="b2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="eb2" style="strokeColor=#E9A825;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="b2" target="b3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="eb3" style="strokeColor=#2A9D8F;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="b3" target="b4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ec1" style="strokeColor=#C84B31;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ec2" style="strokeColor=#C84B31;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ec3" style="strokeColor=#2A9D8F;strokeWidth=1.7;endArrow=classic;" edge="1" parent="1" source="c3" target="c4"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

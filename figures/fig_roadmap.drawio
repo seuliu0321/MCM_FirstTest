@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Research Roadmap" id="roadmap-1">
+    <mxGraphModel dx="1200" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="640">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n1" value="Official IOC Datasets (5 CSVs)&#xa;Medals • Athletes • Hosts • Programs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1B365D;strokeColor=#0F2342;fontColor=#FFFFFF;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="25" width="440" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2" value="Data Preprocessing &amp; 3D Panel Construction&#xa;Strip \xa0 • Split Multi-Sport • Canonical Sport • NOC Map • Team Dedup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#1B365D;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="118" width="620" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="n3" value="Problem 1A: Medal Projections&#xa;NB-GLM + Ridge + GBRT (SLSQP)&#xa;Conservation + Conformal 95% PI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#2A9D8F;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="45" y="225" width="310" height="74" as="geometry"/>
+        </mxCell>
+        <mxCell id="n4" value="Problem 1B: First-Medal Odds&#xa;Calibrated L2 Logistic Regression&#xa;Poisson-Binomial DP &amp; 100k MC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#2A9D8F;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="405" y="225" width="310" height="74" as="geometry"/>
+        </mxCell>
+        <mxCell id="n5" value="Problem 1C: Events &amp; Host Effect&#xa;Two-Way FE Log Regression&#xa;RCA • HHI • 3-Stage Host Lift" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#2A9D8F;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="765" y="225" width="310" height="74" as="geometry"/>
+        </mxCell>
+        <mxCell id="n6" value="Problem 2: Great Coach Effect Identification &amp; Investment&#xa;Welch Residual Z Breakpoints → SCM (Lang Ping / Károlyi) + Staggered DID → CIOS (USA / BRA / IND)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E7;strokeColor=#E9A825;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="130" y="345" width="860" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="n7" value="Problem 3: Original Insights &amp; NOC Strategy&#xa;HHI–Vulnerability Matrix • Host Legacy Retention (LRR) • Female Efficiency (FME)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECE8;strokeColor=#C84B31;fontColor=#1F2933;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="180" y="452" width="760" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="n8" value="Validation &amp; Sensitivity Suite&#xa;Expanding-Window CV • Placebo Tests • LA28 &amp; RUS Return Scenarios" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1B365D;strokeColor=#0F2342;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="550" width="620" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1B365D;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="n1" target="n2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2A9D8F;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="n2" target="n3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2A9D8F;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="n2" target="n4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2A9D8F;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="n2" target="n5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E9A825;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="n3" target="n6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E9A825;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="n5" target="n6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#C84B31;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="n6" target="n7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1B365D;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="n7" target="n8">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
