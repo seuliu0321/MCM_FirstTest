@@ -1,0 +1,36 @@
+\section{灵敏度与情景分析}
+
+围绕时间衰减参数 $\gamma$、训练时间窗、2028 赛程与地缘情景以及名帅断点阈值，本文开展了系统稳健性检验（表~\ref{tab:zh_sens}、图~\ref{fig:zh_fig10}）。
+
+\begin{table}[H]
+  \centering
+  \caption{时间衰减与训练窗口灵敏度检验结果}
+  \label{tab:zh_sens}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llcccccc}
+    \toprule
+    \textbf{检验维度} & \textbf{参数设定} & \textbf{金牌 RMSE} & \textbf{总牌 RMSE} & \textbf{2024 PICP} & \textbf{USA 2028} & \textbf{CHN 2028} & \textbf{GBR 2028} \\
+    \midrule
+    \multirow{4}{*}{衰减 $\gamma$}
+      & $\gamma=0.50$ & 1.4859 & 2.8056 & 96.08\% & 125.48 & 87.00 & 55.11 \\
+      & \textbf{$\gamma=0.65$（基准）} & \textbf{1.4981} & \textbf{2.8160} & \textbf{94.61\%} & \textbf{123.14} & \textbf{88.16} & \textbf{59.06} \\
+      & $\gamma=0.80$ & 1.5179 & 2.8928 & 95.10\% & 122.33 & 88.03 & 56.18 \\
+      & $\gamma=0.90$ & 1.5646 & 2.9144 & 96.08\% & 121.61 & 87.61 & 55.80 \\
+    \midrule
+    \multirow{4}{*}{训练窗口}
+      & 1960--2024 & 1.4251 & 2.7554 & 97.55\% & 134.60 & 85.41 & 58.95 \\
+      & 1984--2024 & 1.4956 & 2.8582 & 95.10\% & 125.80 & 87.08 & 59.38 \\
+      & \textbf{1988--2024（基准）} & \textbf{1.4981} & \textbf{2.8160} & \textbf{94.61\%} & \textbf{123.14} & \textbf{88.16} & \textbf{59.06} \\
+      & 1992--2024 & 1.4049 & 2.7086 & 94.12\% & 123.47 & 88.52 & 54.71 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+在所有参数与窗口设定下，总奖牌 OOF RMSE 稳定在 2.709--2.914 区间，2024 年预测区间覆盖率均维持在 94.12\%--97.55\%，三甲位次（美、中、英）保持完全不变。在情景拓展方面，若纳入 LA28 新增 18 项赛事（总计 347 项），美国总牌预测由 123.14 枚升至 133.63 枚，日本升至 53.03 枚，印度由 5.10 枚升至 6.98 枚；若假设俄罗斯代表团全额回归并分流 60 枚奖牌，美、中基准预测则对应微调至 116.05 与 83.08 枚。此外，将名帅阈值 $Z$ 依次收紧至 2.0、2.5 与 3.0 后，DID 效应稳健升至 +1.93、+2.16 与 +2.46 枚/届（均 $p<10^{-42}$）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../../figures/fig10_sensitivity_analysis.pdf}
+  \caption{衰减参数（a）、2028 情景（b）与名帅阈值（c）灵敏度对比}
+  \label{fig:zh_fig10}
+\end{figure}

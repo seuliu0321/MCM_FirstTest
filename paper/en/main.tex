@@ -1,0 +1,146 @@
+\documentclass[a4paper,12pt]{article}
+
+% ======== Packages ========
+\usepackage[top=0.92in,bottom=0.92in,left=0.92in,right=0.92in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\graphicspath{{sections/}}
+
+% ======== Fonts ========
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Courier New}
+
+% ======== Variables ========
+\newcommand{\MCMYear}{2025}
+\newcommand{\TeamNumber}{2500001}
+\newcommand{\ProblemChosen}{C}
+\newcommand{\PaperTitle}{Beyond the Podium: Ensemble Forecasting, Causal Coach Effects, and Strategic Allocation for Olympic Medal Tables}
+\newcommand{\PaperDate}{January 27, 2025}
+\newcommand{\SummaryText}{%
+Predicting Summer Olympic medal tables from historical records requires disentangling persistent athletic capacity, host-country structural shifts, Olympic programme volatility, and latent human-capital interventions. Relying exclusively on the five official International Olympic Committee datasets (1896--2024), we construct a unified country--sport--edition panel after resolving non-breaking whitespace anomalies across 49 country entries, splitting 2024 multi-sport strings, harmonizing historical nation codes, and deduplicating team-event medals (reconciling the 328 official 2024 gold medals plus 1 neutral \texttt{AIN} gold to match the 329 official events).
+
+For Problem 1, we develop a three-pronged framework. First, a leak-free convex ensemble combining Negative Binomial GLM, Ridge Regression, and Gradient Boosted Regression Trees (weights solved via SLSQP on 2012--2024 expanding-window validation) achieves out-of-sample RMSEs of 1.498 ($R^2=0.909$) for Gold and 2.816 ($R^2=0.956$) for Total medals, with heteroscedastic conformal-calibrated bootstrap 95\% prediction intervals attaining 93.1\% and 94.6\% empirical coverage in Paris 2024. Under conservation calibration ($N_{2028}=329$), the United States is projected to lead Los Angeles 2028 with 51.09 Gold [36.34, 70.68] and 123.14 Total medals [99.47, 160.30], followed by China (34.64 Gold, 88.16 Total) and Great Britain (19.39 Gold, 59.06 Total), while France exhibits the sharpest post-host reversion (-18.30 Total, $P_{\text{dec}}=96.8\%$). Second, modeling the 65 active sovereign zero-medal nations via prior-calibrated L2 logistic regression (OOF AUC = 0.766) and exact Poisson--Binomial dynamic programming (verified against 100,000 Monte Carlo trials) predicts $\mathbb{E}[K_{2028}] = 1.97$ first-time medalists (mode = 2, 95\% CI [0, 5]), with Lebanon (10.51\%, 8.5:1 against) and Angola (9.38\%, 9.7:1) leading candidate odds. Third, two-way fixed-effects regression confirms significant event-count elasticity ($\hat{\beta}_1 = 0.124, p < 10^{-4}$), general host lift ($\hat{\beta}_2 = 0.136, p < 10^{-6}$), and incremental host-added sport bonuses ($\hat{\beta}_3 = +0.245, p = 0.071$).
+
+For Problem 2, without explicit coaching labels, we detect 196 non-host structural breakpoints ($Z > 2.0$) in de-confounded sport residuals. Synthetic Control validation confirms positive average treatment effects in all four historical cases involving Béla Károlyi (Romania +6.81 and USA +4.61 gymnastics medals/Games, placebo $p=0.053$) and Lang Ping (USA +0.88 and China +0.10 volleyball medals/Games). Staggered difference-in-differences estimates an average ``great coach'' contribution of +1.93 Total medals ($p=1.14\times 10^{-69}$, randomization $p=0.000$) and +0.68 Gold medals per Games. Using our Coach Investment Opportunity Score (CIOS), we recommend targeted coaching investments for the USA (Rowing +1.42, Judo +1.58), Brazil (Athletics +1.79, Aquatics +1.50), and India (Athletics +1.84, Shooting +1.30).
+
+For Problem 3, our HHI--vulnerability matrix, host Legacy Retention Rate (mean 34.93\%, median 71.83\%), and female medal efficiency analysis (global female share rising from 29.43\% in 1988 to 49.12\% in 2024) yield actionable allocation rules for National Olympic Committees.}
+\newcommand{\KeywordsText}{Olympic Medal Forecasting; Conformal Bootstrap; Poisson--Binomial Distribution; Synthetic Control; Difference-in-Differences; Strategic Resource Allocation}
+
+% ======== Page Header ========
+\fancyhf{}
+\fancyhead[L]{\sffamily Team \#\TeamNumber}
+\fancyhead[R]{\sffamily Page \thepage\ of \pageref{LastMainPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\cfoot{}
+\pagestyle{fancy}
+
+% ======== Heading Formats ========
+\titleformat{\section}[block]{\large\bfseries}{\thesection\ }{0.4em}{}
+\titleformat{\subsection}[block]{\normalsize\bfseries}{\thesubsection\ }{0.4em}{}
+\titlespacing*{\section}{0pt}{1.0em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.75em}{0.35em}
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\parindent}{1.5em}
+\linespread{1.08}
+
+% ======== Code Block ========
+\lstset{
+  frame=topbottom,
+  framerule=0.55pt,
+  framesep=4pt,
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color[gray]{0.97},
+  numbers=none,
+  showstringspaces=false,
+  breaklines=true,
+}
+
+% ======== Document ========
+\begin{document}
+
+% ---- Page 1: Summary Sheet ----
+\thispagestyle{empty}
+\vspace*{-1.8em}
+\begin{center}
+  \begin{tabular}{>{\centering\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{10.6cm} >{\centering\arraybackslash}p{2.5cm}}
+    \textbf{Problem Chosen} & \textbf{\MCMYear\ MCM/ICM Summary Sheet} & \textbf{Team Control} \\[0.4em]
+    \textbf{\LARGE\ProblemChosen} & \textbf{\small\PaperTitle} & \textbf{\LARGE\TeamNumber}
+  \end{tabular}
+\end{center}
+\vspace{0.25em}
+\hrule height 0.8pt
+\vspace{0.8em}
+\begin{center}\textbf{\large Summary}\end{center}
+\vspace{0.4em}
+\noindent\SummaryText
+\vspace{0.6em}
+\par\noindent\textbf{Keywords:} \KeywordsText
+\newpage
+
+% ---- Page 2: Contents ----
+\pagestyle{empty}
+\begin{center}
+  \Large\textbf{Contents}
+\end{center}
+\vspace{0.8em}
+\makeatletter
+\@starttoc{toc}
+\makeatother
+\newpage
+
+% ---- Main Content ----
+\pagestyle{fancy}
+\input{sections/1_introduction}
+\input{sections/2_assumptions}
+\input{sections/3_model_design}
+\input{sections/4_solution}
+\input{sections/5_sensitivity}
+\input{sections/6_strengths_weaknesses}
+\input{sections/7_conclusions}
+
+% ---- References ----
+\clearpage
+\addcontentsline{toc}{section}{References}
+\input{references}
+
+% ---- Appendices ----
+\clearpage
+\section*{Appendix A \quad Selected Core Algorithms}
+\addcontentsline{toc}{section}{Appendix A: Selected Core Algorithms}
+\input{sections/A_code}
+\label{LastMainPage}
+
+% ---- AI Use Report (Excluded from 25-page limit per COMAP policy) ----
+\clearpage
+\thispagestyle{empty}
+\section*{Report on Use of AI}
+In accordance with the COMAP Generative AI Policy, this appendix documents our use of AI tools during the modeling and preparation of this manuscript. All mathematical formulations, statistical analyses, and model training were performed strictly on the five official datasets provided in the problem package, and every numerical output was independently generated and verified via executable Python scripts.
+
+\begin{itemize}
+  \item \textbf{Tool Used}: Large Language Model (LLM) coding and writing assistant.
+  \item \textbf{Purpose and Scope}: Assisting with Python boilerplate for data sanitization (whitespace stripping, multi-sport splitting, and team-medal deduplication), LaTeX typesetting, grammar refinement, and figure layout formatting.
+  \item \textbf{Human Verification}: All regression specifications, conformal calibration bounds, Poisson--Binomial recursions, Synthetic Control optimization routines, and numerical entries in tables and prose were verified directly against script outputs and cross-checked with official IOC summary totals (confirming exact 329-event conservation in 2024).
+\end{itemize}
+
+\end{document}

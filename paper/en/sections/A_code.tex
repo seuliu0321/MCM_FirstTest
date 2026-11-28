@@ -1,0 +1,35 @@
+\begin{lstlisting}[language=Python,caption={Convex SLSQP Ensemble and Conformal Calibration Core}]
+def optimize_ensemble_weights(P_val, y_val):
+    def loss_fn(w):
+        return float(np.mean((y_val - P_val @ w) ** 2))
+    cons = {"type": "eq", "fun": lambda w: np.sum(w) - 1.0}
+    bounds = [(0.0, 1.0)] * P_val.shape[1]
+    res = minimize(loss_fn, np.ones(P_val.shape[1]) / P_val.shape[1],
+                   method="SLSQP", bounds=bounds, constraints=cons)
+    w = np.clip(res.x, 0.0, 1.0)
+    return w / w.sum()
+
+def poisson_binomial_pmf(probs):
+    dp = np.zeros(len(probs) + 1, dtype=float)
+    dp[0] = 1.0
+    for p in probs:
+        dp_next = np.zeros_like(dp)
+        dp_next[0] = dp[0] * (1.0 - p)
+        dp_next[1:] = dp[1:] * (1.0 - p) + dp[:-1] * p
+        dp = dp_next
+    return dp / dp.sum()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={Synthetic Control Weight Optimization for Coach Effect}]
+def solve_scm_weights(Y1_pre, Y0_pre, Y0_full):
+    k = Y0_pre.shape[1]
+    def obj(w):
+        return float(np.sum((Y1_pre - Y0_pre @ w) ** 2) + 1e-4 * np.sum(w ** 2))
+    cons = {"type": "eq", "fun": lambda w: np.sum(w) - 1.0}
+    bounds = [(0.0, 1.0)] * k
+    res = minimize(obj, np.ones(k) / k, method="SLSQP",
+                   bounds=bounds, constraints=cons)
+    w_opt = np.clip(res.x, 0.0, 1.0)
+    w_opt /= w_opt.sum()
+    return w_opt, Y0_full @ w_opt
+\end{lstlisting}

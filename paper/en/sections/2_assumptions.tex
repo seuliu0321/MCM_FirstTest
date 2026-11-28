@@ -1,0 +1,40 @@
+\section{Assumptions, Justifications, and Notations}
+
+\subsection{Core Model Assumptions}
+To ensure transparency and mathematical tractability without distorting empirical Olympic mechanisms, we establish five explicit assumptions:
+
+\begin{enumerate}
+  \item \textbf{Modern Structural Stationarity (Post-1988 Window)}: While historical athlete participation from 1896 onward is used to verify zero-medal status, primary forecasting models are trained on the modern post-boycott period (1988--2024, ten consecutive Summer Games). \emph{Justification}: Early Games (1896--1924) featured fewer than 30 nations and discontinued disciplines, whereas 1980 and 1984 suffered major Cold War boycotts. Sensitivity checks across 1960+, 1984+, and 1992+ windows verify robustness.
+  \item \textbf{2028 Baseline Programme and Sovereign Participation Continuity}: Because the provided programme file ends at 2024, our primary 2028 forecast uses the 2024 benchmark of $N_{2028}^{\text{events}} = 329$ events and preserves the 2024 sovereign participation baseline (excluding restricted neutral designations). \emph{Justification}: This strictly respects the rule against injecting external features into model training; Los Angeles 2028 programme expansions (+18 events) and potential Russian/ROC reinstatement are evaluated separately in Scenario Sensitivity Analysis.
+\end{enumerate}
+
+In addition, we impose three modeling assumptions embedded directly in our mathematical specifications: (3) \textbf{Overdispersed Count Dynamics}, assuming national medal counts exhibit variance exceeding the mean due to talent clustering and multi-event stars, motivating Negative Binomial and heteroscedastic error scaling; (4) \textbf{Conditional Independence of First-Medal Breakthroughs}, assuming that conditioned on delegation size, sport breadth, individual-sport share, and cumulative Olympic experience, breakthrough events among the 65 zero-medal nations are conditionally independent Bernoulli trials; and (5) \textbf{Persistence of Exogenous Coaching Shocks}, assuming genuine ``great coach'' interventions induce multi-cycle residual jumps across 1--2 Olympiads ($[t_0, t_0+8]$) rather than isolated single-Games luck, and are identifiable once host status and national other-sport strength ($T^{\text{other}}_{c,t}$) are controlled.
+
+\subsection{Nomenclature and Symbols}
+Table~\ref{tab:notations} summarizes the core mathematical notations used throughout the remainder of the paper.
+
+\begin{table}[H]
+  \centering
+  \caption{Summary of key mathematical notations.}
+  \label{tab:notations}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{cll}
+    \toprule
+    \textbf{Symbol} & \textbf{Definition} & \textbf{Domain / Unit} \\
+    \midrule
+    $\mathcal{C}, \mathcal{S}, \mathcal{T}$ & Sets of sovereign NOCs, canonical sports, and Olympic years & Discrete sets \\
+    $\mathcal{Z}_t$ & Active sovereign NOCs with zero medals prior to edition $t$ & Discrete set ($|\mathcal{Z}_{2028}|=65$) \\
+    $G_{c,t}, T_{c,t}$ & Official Gold and Total medals won by NOC $c$ at edition $t$ & Non-negative integers \\
+    $M_{c,s,t}, G_{c,s,t}$ & Deduplicated Total and Gold medals of NOC $c$ in sport $s$ at $t$ & Non-negative integers \\
+    $E^{\text{prog}}_{s,t}, N_t^{\text{events}}$ & Official events in sport $s$ and total events at edition $t$ & Positive integers \\
+    $H_{c,t}^{\text{pre}}, H_{c,t}, H_{c,t}^{\text{post}}$ & Pre-host ($t+4$), current host ($t$), and post-host ($t-4$) indicators & $\{0, 1\}$ \\
+    $\mathbf{x}_{c,t}$ & Leak-free lagged feature vector constructed from $t' < t$ & $\mathbb{R}^{18}$ \\
+    $w_1, w_2, w_3$ & SLSQP convex ensemble weights for NB-GLM, Ridge, and GBRT & $[0, 1], \sum w_m = 1$ \\
+    $p_{i,t}, K_t$ & First-medal probability of NOC $i \in \mathcal{Z}_t$ and total breakthroughs & $[0, 1]$ / Integer \\
+    $\text{RCA}_{c,s}, \text{HHI}_c$ & Revealed Comparative Advantage and Herfindahl concentration index & Dimensionless \\
+    $r_{c,s,t}, Z_{c,s,t_0}$ & De-confounded sport residual and Welch step-jump statistic & Dimensionless \\
+    $\text{CIOS}_{c,s}$ & Coach Investment Opportunity Score for NOC $c$ in sport $s$ & $[0, 1]$ \\
+    $\text{LRR}_c, \text{FME}_c$ & Host Legacy Retention Rate and Female Medal Efficiency ratio & Dimensionless \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

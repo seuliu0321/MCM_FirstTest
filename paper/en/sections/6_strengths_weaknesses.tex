@@ -1,0 +1,13 @@
+\section{Strengths, Weaknesses, and Future Improvements}
+
+\subsection{Strengths}
+Our modeling framework offers four distinct methodological advantages:
+\begin{enumerate}
+  \item \textbf{Strict Data Integrity and Conservation}: Every predictor is trained exclusively on the five official IOC datasets after resolving whitespace, encoding, multi-sport splitting, and cross-table inconsistencies (recovering exact 329-event Gold conservation in 2024), and final 2028 projections strictly obey physical monotonicity ($T \ge G \ge 0$) and global medal-pool conservation.
+  \item \textbf{Calibrated Uncertainty and Zero-Medal Coverage}: Rather than relying on point forecasts or omitting non-medalist nations, we pair heteroscedastic conformal-calibrated bootstrap intervals (attaining 93.1\%--94.6\% empirical coverage) with an exact Poisson--Binomial DP model covering all 65 active sovereign zero-medal NOCs.
+\end{enumerate}
+
+Third, our \textbf{Dual Quasi-Experimental Coach Identification} resolves the absence of explicit coaching records by stripping country-wide trends ($T^{\text{other}}$) and host effects prior to Welch breakpoint detection, cross-validating against historical Károlyi and Lang Ping tenures via Synthetic Controls, and confirming significance against 200 randomized placebo shifts. Fourth, all metrics directly translate into \textbf{Actionable NOC Decision Rules} via CIOS, HHI--vulnerability quadrants, and LRR retention benchmarks.
+
+\subsection{Weaknesses and Future Work}
+Three limitations highlight avenues for refinement: (1) \textbf{Absence of Active-Roster Biometrics}: Modeling four years ahead without athlete ages, injuries, or world-ranking updates restricts visibility into sudden retirements, explaining residual prediction widths; (2) \textbf{Binary Team-Sport Granularity}: In single-medal team events like indoor volleyball, medal counts take discrete $\{0,1\}$ values, reducing pre-treatment SCM precision compared to multi-event gymnastics; and (3) \textbf{Static Programme Baseline}: Because the provided dataset ends in 2024, exact event counts for new 2028 disciplines must be modeled via sensitivity scenarios rather than direct historical regression. Future work integrating match-level ELO ratings or qualification quotas closer to 2028 would further tighten prediction intervals.

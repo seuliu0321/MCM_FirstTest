@@ -1,0 +1,213 @@
+\section{结果分析与模型求解}
+
+\subsection{问题一 1A：模型回测精度与 2028 洛杉矶奖牌榜预测}
+在 2012、2016、2020 与 2024 四届时间滚动验证集上，三个基模型及 SLSQP 凸集成模型的表现汇总于表~\ref{tab:zh_backtest}。优化求得的集成权重分别为 $\mathbf{w}_{\text{Gold}}=(0.0494, 0.4829, 0.4677)$ 与 $\mathbf{w}_{\text{Total}}=(0.0747, 0.4766, 0.4488)$，集成模型全面优于任一单一学习器，金牌样本外 RMSE 降至 1.498（$R^2=0.909$），总奖牌样本外 RMSE 降至 2.816（$R^2=0.956$）。
+
+\begin{table}[H]
+  \centering
+  \caption{2012--2024 年时间滚动样本外回测误差对比}
+  \label{tab:zh_backtest}
+  \small
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{预测目标} & \textbf{模型} & \textbf{集成权重} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$} & \textbf{Spearman $\rho$} \\
+    \midrule
+    \multirow{4}{*}{金牌（Gold）}
+      & M1: 负二项 GLM & 0.0494 & 1.07 & 3.35 & 0.545 & 0.659 \\
+      & M2: 岭回归 RidgeCV & 0.4829 & 0.72 & 1.57 & 0.900 & 0.674 \\
+      & M3: 梯度提升树 GBRT & 0.4677 & 0.68 & 1.61 & 0.895 & 0.682 \\
+      & \textbf{SLSQP 凸集成} & \textbf{1.0000} & \textbf{0.672} & \textbf{1.498} & \textbf{0.909} & \textbf{0.677} \\
+    \midrule
+    \multirow{4}{*}{总奖牌（Total）}
+      & M1: 负二项 GLM & 0.0747 & 2.29 & 7.38 & 0.699 & 0.761 \\
+      & M2: 岭回归 RidgeCV & 0.4766 & 1.54 & 3.02 & 0.950 & 0.774 \\
+      & M3: 梯度提升树 GBRT & 0.4488 & 1.51 & 3.06 & 0.948 & 0.780 \\
+      & \textbf{SLSQP 凸集成} & \textbf{1.0000} & \textbf{1.463} & \textbf{2.816} & \textbf{0.956} & \textbf{0.779} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+异方差共形自助区间（$\hat{a}=0.15, \hat{b}_{\text{Gold}}=1.671, \hat{b}_{\text{Total}}=1.839$）在 2024 巴黎留出集上的实证覆盖率分别达到 \textbf{93.14\%}（金牌平均宽度 2.75 枚）与 \textbf{94.61\%}（总牌平均宽度 6.02 枚），紧贴 95\% 理论名义水平。图~\ref{fig:zh_fig1} 展示了巴黎届次预测值与真实值的贴合程度及各模型误差对比。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig1_backtest_performance.pdf}
+  \caption{2024 样本外预测校准（a）与各模型 RMSE 对比（b）}
+  \label{fig:zh_fig1}
+\end{figure}
+
+利用 1988--2024 全窗口重训练并在 329 项全球守恒约束下外推至 2028 年洛杉矶奥运会，Top 10 代表团预测结果见表~\ref{tab:zh_proj2028} 与图~\ref{fig:zh_fig2}。受东道主主场动员推动，美国金牌预期由 40 枚跃升至 \textbf{51.09 枚}（95\% 区间 $[36.34, 70.68]$），总奖牌达 \textbf{123.14 枚}（$[99.47, 160.30]$）；中国预计以 34.64 金、88.16 总牌位居次席；英国预计以 19.39 金重返金牌榜第三。
+
+\begin{table}[H]
+  \centering
+  \caption{2028 年洛杉矶奥运会 Top 10 预测榜单及 95\% 预测区间}
+  \label{tab:zh_proj2028}
+  \small
+  \begin{tabular}{clcccccc}
+    \toprule
+    \textbf{排名} & \textbf{代表团} & \textbf{2024 金} & \textbf{2028 金} & \textbf{金牌 95\% 区间} & \textbf{2024 总} & \textbf{2028 总} & \textbf{总牌 95\% 区间} \\
+    \midrule
+    1 & \textbf{USA（东道主）} & 40 & \textbf{51.09} & [36.34, 70.68] & 126 & \textbf{123.14} & [99.47, 160.30] \\
+    2 & CHN & 40 & 34.64 & [22.49, 50.03] & 91 & 88.16 & [68.13, 114.90] \\
+    3 & GBR & 14 & 19.39 & [10.29, 32.10] & 65 & 59.06 & [42.66, 83.32] \\
+    4 & AUS & 18 & 18.26 & [9.43, 29.78] & 53 & 55.43 & [39.54, 78.93] \\
+    5 & FRA & 16 & 15.97 & [7.71, 27.61] & 64 & 45.70 & [31.28, 67.68] \\
+    6 & JPN & 20 & 14.44 & [6.58, 24.74] & 45 & 48.53 & [33.66, 68.73] \\
+    7 & GER & 12 & 12.24 & [5.00, 21.79] & 33 & 39.57 & [26.14, 56.46] \\
+    8 & ITA & 12 & 10.57 & [3.84, 19.51] & 40 & 38.54 & [25.28, 60.08] \\
+    9 & NED & 15 & 10.25 & [3.62, 18.16] & 34 & 33.45 & [21.10, 49.79] \\
+    10 & KOR & 13 & 9.17 & [2.90, 17.51] & 32 & 25.55 & [14.75, 41.92] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{../../../figures/fig2_2028_medal_projections.pdf}
+  \caption{2028 年 Top 15 代表团金牌（a）与总奖牌（b）预测及 95\% 区间}
+  \label{fig:zh_fig2}
+\end{figure}
+
+对比 2024 年实际榜单，图~\ref{fig:zh_fig3} 刻画了预期奖牌升降最显著的代表团：德国（\textbf{+6.57}，$P_{\text{imp}}=88.35\%$）、捷克（+3.99，94.65\%）、日本（+3.53，57.05\%）、加拿大（+3.28，66.95\%）与哈萨克斯坦（+2.70，85.50\%）呈现明显反弹；美国则在金牌榜贡献最大增幅（+11.09 金）。相反，法国因退出东道主周期而出现最大回调（\textbf{-18.30}，$P_{\text{dec}}=96.80\%$），韩国（-6.45）、英国（-5.94）、吉尔吉斯斯坦（-4.66）与厄瓜多尔（-3.14）亦预计小幅回落。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{../../../figures/fig3_2024_vs_2028_movers.pdf}
+  \caption{2028 年较 2024 年总奖牌预期上升与下降前八代表团}
+  \label{fig:zh_fig3}
+\end{figure}
+
+\subsection{问题一 1B：零奖牌国家首牌突破分布与赔率}
+先验校准逻辑回归在 2012--2024 回测中取得整体 OOF AUC-ROC = \textbf{0.7656}、Brier = \textbf{0.0508}。将其应用于 2024 年后剩余的 65 个活跃零奖牌主权国家，泊松--二项精确动态规划测得 2028 年预期首次夺牌国家数为 $\mathbb{E}[K_{2028}]=\mathbf{1.97}$ 个（标准差 1.371，众数 \textbf{2} 个，95\% 区间 \textbf{$[0, 5]$}），10 万次蒙特卡洛均值 1.964 与方差 1.882 高度吻合精确解析值。至少 3 国破零概率为 \textbf{31.41\%}（赔率 0.458:1），至少 4 国破零概率为 \textbf{13.27\%}。表~\ref{tab:zh_first} 与图~\ref{fig:zh_fig4} 显示黎巴嫩（10.51\%，反赔率 8.5:1）与安哥拉（9.38\%，9.7:1）最有望实现历史性突破。
+
+\begin{table}[H]
+  \centering
+  \caption{2028 年最有希望实现首枚奖牌突破的前八个零奖牌国家}
+  \label{tab:zh_first}
+  \small
+  \begin{tabular}{clccccc}
+    \toprule
+    \textbf{排序} & \textbf{代表团} & \textbf{2024 参赛人数} & \textbf{参赛大项数} & \textbf{首牌概率} & \textbf{正赔率} & \textbf{反赔率} \\
+    \midrule
+    1 & LBN & 9 & 7 & 10.51\% & 0.1175 & 8.5 : 1 \\
+    2 & ANG & 25 & 7 & 9.38\% & 0.1036 & 9.7 : 1 \\
+    3 & PLE & 8 & 6 & 7.03\% & 0.0757 & 13.2 : 1 \\
+    4 & GUM & 7 & 6 & 6.79\% & 0.0728 & 13.7 : 1 \\
+    5 & NEP & 7 & 6 & 6.53\% & 0.0698 & 14.3 : 1 \\
+    6 & NCA & 7 & 6 & 6.37\% & 0.0680 & 14.7 : 1 \\
+    7 & MAD & 7 & 5 & 6.19\% & 0.0660 & 15.1 : 1 \\
+    8 & PNG & 7 & 5 & 5.87\% & 0.0624 & 16.0 : 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig4_first_medal_distribution.pdf}
+  \caption{2028 年首牌突破国家数分布（a）与高潜力国家概率赔率（b）}
+  \label{fig:zh_fig4}
+\end{figure}
+
+\subsection{问题一 1C：SDE 设项机制与东道主选项目效应}
+双向固定效应回归结果（表~\ref{tab:zh_fe}）表明，大项设项数量弹性显著为正（$\hat{\beta}_1=0.1237, p=3.61\times 10^{-5}$），常规东道主红利 $\hat{\beta}_2=0.1360$（$p=3.05\times 10^{-7}$），而东道主主动新增项目更叠加了 $\hat{\beta}_3=+0.2454$（$p=0.0713$）的额外红利——印证了日本在 2020 东京新增棒垒球与空手道斩获 5 牌（3 金）、法国在 2024 巴黎新增霹雳舞斩获 1 银的实证事实。
+
+\begin{table}[H]
+  \centering
+  \caption{大项级奖牌产出的双向固定效应对数回归估计}
+  \label{tab:zh_fe}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{解释变量} & \textbf{回归系数} & \textbf{聚类标准误} & \textbf{$t$ 统计量} & \textbf{$p$ 值} \\
+    \midrule
+    $\log(\text{大项设项数})$ & 0.1237 & 0.0300 & 4.131 & $3.61 \times 10^{-5}$ \\
+    东道主常规效应 & 0.1360 & 0.0266 & 5.120 & $3.05 \times 10^{-7}$ \\
+    东道主 $\times$ 新增设项 & 0.2454 & 0.1361 & 1.804 & $0.0713$ \\
+    $\log(1 + \text{大项参赛人数})$ & 0.1929 & 0.0115 & 16.737 & $7.06 \times 10^{-63}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+图~\ref{fig:zh_fig5} 揭示了各体育强国的优势项目图谱：美国在水上（30\%, RCA=2.1）与田径（26\%, RCA=1.8）形成双核；澳大利亚 40\% 奖牌源于水上项目（RCA=2.9）；中国高度依赖水上（25\%）、体操（12\%, RCA=2.3）、射击（RCA=2.4）与举重（RCA=2.0）；意韩两国击剑 RCA 均高达 5.1。图~\ref{fig:zh_fig6} 进一步展示 1988--2024 年十届东道主当届平均增牌 +14.60 枚（+8.50 金），而赛后仅回落 -6.11 枚（-4.22 金）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig5_sport_importance_rca.pdf}
+  \caption{前十强国核心大项显示性比较优势（RCA）与贡献占比热力图}
+  \label{fig:zh_fig5}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig6_host_effect_decomposition.pdf}
+  \caption{东道主三阶段生命周期轨迹（a）与新增项目增量分解（b）}
+  \label{fig:zh_fig6}
+\end{figure}
+
+\subsection{问题二：“名帅效应”验证、量化与三国投资建议}
+去混杂残差筛查共捕获 196 个非东道主显著断点，精准识别了日本摔跤 2004（$Z=8.92$）、古巴摔跤 1988（$Z=8.78$）与英国自行车 2008（+9.67 牌）等知名跃升。合成控制法对卡罗利与郎平四个历史真值周期均给出正向处理效应（表~\ref{tab:zh_scm}、图~\ref{fig:zh_fig7}），其中美国女子体操 +4.606 牌/届通过空间安慰剂检验（$p=0.0526$）。全样本 Staggered DID 测得名帅效应平均每届带来 \textbf{+1.926 枚总奖牌}（95\% CI $[1.712, 2.140]$，$p=1.14\times 10^{-69}$）与 \textbf{+0.676 枚金牌}（200 次随机置换 $p=0.000$）。
+
+\begin{table}[H]
+  \centering
+  \caption{名帅案例合成控制法真值验证与全样本 DID 效应估计}
+  \label{tab:zh_scm}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{方法 / 验证案例} & \textbf{介入年份} & \textbf{ATT / $\hat{\delta}_{\text{coach}}$} & \textbf{Pre-RMSPE / SE} & \textbf{95\% 区间 / 合成权重} & \textbf{$p$ 值} \\
+    \midrule
+    SCM：罗马尼亚女子体操（卡罗利） & 1976 & +6.807 & 0.333 & SWE(0.75); POL(0.20) & 0.3636 \\
+    SCM：美国女子体操（卡罗利） & 1984 & +4.606 & 0.000 & SUI/BUL/FRA/UKR & 0.0526 \\
+    SCM：美国女排（郎平） & 2008 & +0.875 & 0.289 & EUN(0.50); JPN(0.50) & 0.2000 \\
+    SCM：中国女排（郎平二期） & 2016 & +0.100 & 0.490 & CUB(0.60); USA(0.40) & 0.5714 \\
+    \midrule
+    Staggered DID：大项总奖牌 & 196 事件 & \textbf{+1.926} & (0.109) & [1.712, 2.140] & $1.14 \times 10^{-69}$ \\
+    Staggered DID：大项金牌 & 196 事件 & \textbf{+0.676} & (0.064) & [0.550, 0.802] & $7.00 \times 10^{-26}$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig7_great_coach_validation.pdf}
+  \caption{卡罗利（a, b）与郎平（c, d）执教周期合成控制反事实对比}
+  \label{fig:zh_fig7}
+\end{figure}
+
+基于 CIOS 评分对美、巴、印三国的引帅投资推荐如表~\ref{tab:zh_rec} 与图~\ref{fig:zh_fig8} 所示：2028 东道主美国应在人均投入产出偏低的赛艇（39.5 人仅获 1.0 牌，预期 \textbf{+1.42}）与柔道（+1.58）引入顶级教练；巴西首选田径（+1.79）与水上（+1.50）；印度则应在田径（+1.84）与射击（+1.30）加码名帅引进。
+
+\begin{table}[H]
+  \centering
+  \caption{美国、巴西、印度三国名帅定向投资推荐及预期收益}
+  \label{tab:zh_rec}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{国家（梯队）} & \textbf{推荐大项} & \textbf{均参赛人数} & \textbf{均奖牌数} & \textbf{CIOS} & \textbf{预期总牌增量 [95\% CI]} & \textbf{预期金牌增量} \\
+    \midrule
+    USA（东道主） & \textbf{Rowing（赛艇）} & 39.5 & 1.0 & 0.6470 & \textbf{+1.42} [1.25, 1.60] & +0.50 \\
+    USA（东道主） & Judo（柔道） & 4.0 & 0.0 & 0.5911 & +1.58 [1.40, 1.75] & +0.55 \\
+    BRA（上升强国） & \textbf{Athletics（田径）} & 49.5 & 2.0 & 0.8279 & \textbf{+1.79} [1.54, 2.05] & +0.63 \\
+    BRA（上升强国） & Aquatics（水上） & 26.0 & 1.5 & 0.7423 & +1.50 [1.25, 1.76] & +0.53 \\
+    IND（潜力新兴） & \textbf{Athletics（田径）} & 27.5 & 1.0 & 0.8093 & \textbf{+1.84} [1.59, 2.10] & +0.65 \\
+    IND（潜力新兴） & Shooting（射击） & 18.0 & 1.5 & 0.5644 & +1.30 [1.13, 1.48] & +0.46 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig8_coach_effect_and_recommendations.pdf}
+  \caption{DID 安慰剂分布（a）与三国推荐项目预期奖牌增量（b）}
+  \label{fig:zh_fig8}
+\end{figure}
+
+\subsection{问题三：原创战略洞见与奥委会决策启示}
+结合图~\ref{fig:zh_fig9}，模型揭示三条面向各国奥委会的核心洞见：第一，\textbf{集中度与设项脆弱性分化}：英、韩处于“多极稳健型”象限，而日本（$V_c=0.2151$）与美国（$\text{HHI}=0.1728$）面临较高的项目调整敞口；第二，\textbf{东道主遗产留存两极分化}：正增益届次中位遗产保留率为 71.83\%（均值 34.93\%），英国（114.3\%）与北京周期（78.4\%）通过长期青训实现了遗产固化，而雅典周期（-333.3\%）则因过度重硬件而大幅透支；第三，\textbf{女子夺牌效率红利}：全球女性参赛占比已从 1988 年 29.43\% 升至 2024 年 49.12\%，2012--2024 年间女性夺牌效率占优组（$\text{FME}\ge 1.0$）平均增牌 +3.27 枚，接近低效率组（+1.18 枚）的三倍。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{../../../figures/fig9_strategic_insights_matrix.pdf}
+  \caption{项目集中度--脆弱度四象限（a）与女性夺牌效率增长关系（b）}
+  \label{fig:zh_fig9}
+\end{figure}

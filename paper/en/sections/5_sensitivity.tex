@@ -1,0 +1,38 @@
+\section{Sensitivity and Scenario Analysis}
+
+To evaluate structural robustness, we conduct multi-dimensional sensitivity tests across temporal decay $\gamma$, training window start years, 2028 programme/geopolitical scenarios, and coaching breakpoint thresholds (Table~\ref{tab:sensitivity} and Figure~\ref{fig:fig10_sens}).
+
+\begin{table}[H]
+  \centering
+  \caption{Sensitivity of out-of-sample RMSE, coverage, and 2028 projections.}
+  \label{tab:sensitivity}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llcccccc}
+    \toprule
+    \textbf{Dimension} & \textbf{Setting} & \textbf{Gold RMSE} & \textbf{Total RMSE} & \textbf{2024 PICP} & \textbf{USA 2028} & \textbf{CHN 2028} & \textbf{GBR 2028} \\
+    \midrule
+    \multirow{4}{*}{Decay $\gamma$}
+      & $\gamma=0.50$ & 1.4859 & 2.8056 & 96.08\% & 125.48 & 87.00 & 55.11 \\
+      & \textbf{$\gamma=0.65$ (Base)} & \textbf{1.4981} & \textbf{2.8160} & \textbf{94.61\%} & \textbf{123.14} & \textbf{88.16} & \textbf{59.06} \\
+      & $\gamma=0.80$ & 1.5179 & 2.8928 & 95.10\% & 122.33 & 88.03 & 56.18 \\
+      & $\gamma=0.90$ & 1.5646 & 2.9144 & 96.08\% & 121.61 & 87.61 & 55.80 \\
+    \midrule
+    \multirow{4}{*}{Window}
+      & 1960--2024 & 1.4251 & 2.7554 & 97.55\% & 134.60 & 85.41 & 58.95 \\
+      & 1984--2024 & 1.4956 & 2.8582 & 95.10\% & 125.80 & 87.08 & 59.38 \\
+      & \textbf{1988--2024 (Base)} & \textbf{1.4981} & \textbf{2.8160} & \textbf{94.61\%} & \textbf{123.14} & \textbf{88.16} & \textbf{59.06} \\
+      & 1992--2024 & 1.4049 & 2.7086 & 94.12\% & 123.47 & 88.52 & 54.71 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Across $\gamma \in [0.50, 0.90]$ and training horizons spanning 1960--2024 through 1992--2024, Total OOF RMSE remains tightly bounded between 2.709 and 2.914, 2024 empirical coverage holds near nominal 95\% (94.12\%--97.55\%), and Top-3 podium ordering (USA > CHN > GBR) is completely invariant.
+
+We further examine two plausible 2028 structural scenarios without altering training data: (i) an \textbf{LA28 Expansion (+18 Events, 347 Total)} scenario incorporating newly announced sports (Baseball/Softball, Cricket, Flag Football, Lacrosse, Squash) \cite{la28}, which lifts the USA projection from 123.14 to \textbf{133.63}, Japan to 53.03, and India from 5.10 to 6.98; and (ii) a \textbf{Russia/ROC Reinstatement} scenario allocating 60 medals back to a returning Russian team from the conserved global pool, shifting USA and China baseline totals proportionally to 116.05 and 83.08. Finally, tightening the coaching breakpoint threshold from $Z \ge 2.0$ ($n=196$) to $Z \ge 2.5$ ($n=132$) and $Z \ge 3.0$ ($n=85$) increases the Staggered DID estimate monotonically from \textbf{+1.93} to \textbf{+2.16} and \textbf{+2.46} medals/Games (all $p < 10^{-42}$), confirming that the causal coach effect is robust to threshold selection.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../../figures/fig10_sensitivity_analysis.pdf}
+  \caption{Sensitivity to decay $\gamma$ (a), 2028 scenarios (b), and $Z$ thresholds (c).}
+  \label{fig:fig10_sens}
+\end{figure}

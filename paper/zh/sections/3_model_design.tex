@@ -1,0 +1,51 @@
+\section{模型设计与方法}
+
+\subsection{问题一：奖牌预测、零奖牌破零与设项机理}
+问题一的三大耦合建模流如图~\ref{fig:zh_flow_q1} 所示。所有滞后特征严格仅由 $t'<t$ 历史届次构建，从结构上杜绝时序数据泄露。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../../figures/fig_flow_q1.pdf}
+  \caption{问题一三大耦合子模型求解流程}
+  \label{fig:zh_flow_q1}
+\end{figure}
+
+\subsubsection{子模型 1A：凸集成奖牌预测与共形自助区间}
+针对目标 $Y_{c,t} \in \{G_{c,t}, T_{c,t}\}$，构建包含指数衰减历史均值的 18 维特征向量（$\gamma=0.65$）：
+\begin{equation}
+  \tilde{Y}_{c,t}^{\text{ema}} = \frac{\sum_{k=1}^{4} \gamma^{k-1} Y_{c,t-4k} \cdot \mathbb{I}(c \in \mathcal{C}_{t-4k})}{\sum_{k=1}^{4} \gamma^{k-1} \cdot \mathbb{I}(c \in \mathcal{C}_{t-4k})},
+\end{equation}
+并联合滞后动量、波动率、对数参赛人数与项目数、转化效率、女性占比、三阶段东道主变量及项目奖牌池曝光度 $M_{c,t}^{\text{exp}}$。在时间滚动折 $t_{\text{val}} \in \{2012, 2016, 2020, 2024\}$ 上训练三个互补基学习器：（1）对计数滞后取 $\log(1+\cdot)$ 的负二项广义线性模型（NB-GLM）；（2）具备线性外推能力的 L2 正则化岭回归（RidgeCV）；（3）捕获非线性交互的梯度提升回归树（GBRT）。通过 SLSQP 求解非负凸组合权重 $w_1+w_2+w_3=1$。2028 年预测施加单调性约束（$\hat{T} \ge \hat{G} \ge 0$）及全球守恒校准（金牌总数校准至 329，总奖牌按近三届均值比 $\hat{\rho}_{T/G}=3.1660$ 校准）。随后在异方差尺度函数 $\hat{s}(\hat{y})=\sqrt{\hat{a}+\hat{b}\hat{y}}$ 上结合 $B=2000$ 次残差自助采样与共形分位数 $q_{0.95}$ 构造 95\% 预测区间 \cite{lei2018}。
+
+\subsubsection{子模型 1B：零奖牌国家首牌突破的泊松--二项分布}
+在 1988--2024 零奖牌主权风险集上训练带 L2 正则化的离散时间逻辑回归模型，并对对数几率截距施加先验校准，使其均值对齐 2000--2024 现代平均破零率（5.97\%）。对于 2028 年 65 个零奖牌活跃国，通过 $O(N^2)$ 动态规划精确递推泊松--二项分布律 $P(K_{2028}=k)$ \cite{hong2013}：
+\begin{equation}
+  P_i(k) = (1 - p_i) P_{i-1}(k) + p_i P_{i-1}(k-1), \quad k = 0,\dots,i,
+\end{equation}
+并采用 $M=100,000$ 次蒙特卡洛仿真交叉验证期望、方差与各项赔率。
+
+\subsubsection{子模型 1C：SDE 设项结构与东道主选项目固定效应}
+在 1988--2024 年国家--大项--届次面板（$N=15,419$）上估计双向固定效应对数模型：
+\begin{equation}
+  \log(1 + M_{c,s,t}) = \beta_1 \log(E_{s,t}^{\text{prog}}) + \beta_2 H_{c,t} + \beta_3 \left(H_{c,t} \cdot I_{s,t}^{\text{new}}\right) + \beta_4 \log(1 + A_{c,s,t}) + \mu_{c,s} + \tau_t + \varepsilon_{c,s,t},
+\end{equation}
+其中 $\beta_3$ 剥离度量了东道主自主增设新项目带来的额外边际收益；同时利用显示性比较优势 $\text{RCA}_{c,s}$ 与赫芬达尔指数 $\text{HHI}_c$ 刻画各国核心优势项目与专精程度 \cite{balassa1965}。
+
+\subsection{问题二：“名帅效应”三阶段因果识别与 CIOS 投资评分}
+问题二总体三阶段框架如图~\ref{fig:zh_flow_q2} 所示。在第一阶段，于 1972--2024 面板中控制设项数、东道主、项目参赛人数及国家同期其余项目总奖牌 $T^{\text{other}}_{c,t}$ 后提取去混杂残差 $r_{c,s,t}$，扫描 $t_0 \in [1984, 2020]$ 构造窗内 Welch 阶跃统计量 $Z_{c,s,t_0}$，筛选非东道主主导且持续跃升的候选名帅断点。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig_flow_q2.pdf}
+  \caption{问题二名帅因果识别与三国投资推荐流程图}
+  \label{fig:zh_flow_q2}
+\end{figure}
+
+第二阶段一方面利用合成控制法（SCM）\cite{abadie2010} 在男女分项面板上对 Béla Károlyi（罗马尼亚 1976、美国 1984 女子体操）与郎平（美国 2008、中国 2016 女子排球）四个真实名帅周期进行反事实拟合与空间安慰剂检验；另一方面基于全样本检出事件构建多期双重差分（Staggered DID）模型，估计平均每届净增总牌与金牌贡献 $\hat{\delta}_{\text{coach}}$，并与 200 次随机置换分布对比。第三阶段构造名帅投资机会评分：
+\begin{equation}
+  \text{CIOS}_{c,s} = 0.30\,\tilde{E}_{s,2024} + 0.30\,\tilde{A}_{c,s} + 0.25\,\text{Headroom}_{c,s} + 0.15\,\text{Gap}_{c,s}^{\text{conv}},
+\end{equation}
+在排除已饱和项目后，为美、巴、印三国锁定最高性价比目标项目及预期增牌区间。
+
+\subsection{问题三：奥委会战略决策指标}
+问题三定义赛程变动脆弱度 $V_c = \sum_s w_{c,s}\cdot\text{CV}(E^{\text{prog}}_{s,2000:2024})$、东道主遗产保留率 $\text{LRR}_c = (T_{c,t+4}-T_{c,t-4})/(T_{c,t}-T_{c,t-4})$ 及女性相对夺牌效率 $\text{FME}_c$，系统评估结构风险与性别红利。

@@ -1,0 +1,27 @@
+\section{Introduction}
+
+\subsection{Background and Problem Statement}
+The Summer Olympic Games represent both the pinnacle of athletic competition and a complex, dynamic system shaped by institutional investment, event structures, home-nation mobilization, and coaching expertise. In Paris 2024, the United States topped the overall medal standings with 126 medals and tied China at 40 Gold medals, while host nation France surged to 64 total medals (up from 33 in Tokyo 2020) and four sovereign nations---Albania, Cabo Verde, Dominica, and Saint Lucia---secured their first-ever Olympic medals \cite{olympics2024}. Conventional forecasts issued shortly before an edition typically rely on athlete-level entry lists and pre-Games market odds. By contrast, forecasting Los Angeles 2028 four years in advance, using strictly historical Olympic datasets, demands a structural framework capable of capturing momentum, uncertainty, zero-medal breakthrough probabilities, programme adjustments, and latent coaching interventions.
+
+Strictly adhering to the problem mandate, our models are trained exclusively on the five official historical files: country medal tables (\texttt{1896--2024}), athlete-event participations (\texttt{252,565} records), host cities (\texttt{1896--2032}), and Olympic programme event counts (\texttt{1896--2024}). External biographical sources are used solely for factual validation of historical coaching tenures and scenario context \cite{langping,karolyi,la28}. We structure our solution around three overarching modeling problems:
+\begin{enumerate}
+  \item \textbf{Medal Forecasting, Zero-Medal Breakthroughs, and Event-Programme Mechanisms (Problem 1)}: Construct a calibrated country-level prediction model for Gold and Total medals with rigorous uncertainty intervals, forecast Los Angeles 2028 standings alongside projected risers and decliners, estimate the distribution and odds of first-time medalists among zero-medal nations, and quantify how the Sport--Discipline--Event (SDE) structure and host-selected sports shape outcomes.
+  \item \textbf{Causal Identification and Investment in the ``Great Coach'' Effect (Problem 2)}: Detect latent coaching-driven breakthroughs without explicit coach labels, validate the detector against landmark historical coaching movements (Lang Ping and Béla Károlyi), quantify average medal contributions, and recommend targeted sport investments for three representative nations.
+  \item \textbf{Strategic Insights for National Olympic Committees (Problem 3)}: Extract non-obvious structural insights regarding portfolio concentration risk, post-host legacy retention, and gender-equity efficiency to guide long-term resource allocation.
+\end{enumerate}
+
+\subsection{Data Sanitization and Unified Panel Construction}
+As emphasized in the problem statement, resolving International Olympic Committee (IOC) naming inconsistencies and recording anomalies is integral to credible modeling. An audit of the raw datasets uncovered six structural hazards that we resolve reproducibly prior to modeling:
+\begin{itemize}
+  \item \textbf{Non-Breaking Whitespace and Encoding}: In the official medal table (\texttt{1,435} rows across 30 Games), 49 country strings contain trailing non-breaking spaces (\texttt{\textbackslash xa0}), inflating 164 unique entities to 210 duplicate labels. Global whitespace normalization reconciles the exact 164 designations, while the programme table requires \texttt{cp1252} decoding, removal of three bottom summary rows and the \texttt{1906*} Intercalated Games column, and conversion of demonstration-sport bullets (\texttt{•}) to zero.
+  \item \textbf{Programme Missingness, Conservation, and Cross-Table Reconciliation}: Although the documentation mentions 2028/2032 columns, the actual programme dataset terminates at 2024 (\texttt{329} total events). In Paris 2024, official sovereign medal rows sum to 328 Gold medals, and Individual Neutral Athletes (\texttt{AIN}) won 1 Gold in men's trampoline, yielding exact conservation ($328 + 1 = 329$). Moreover, cross-checking the medal table against athlete logs uncovers Samoa (\texttt{SAM}) holding a reallocated 2008 Silver in the official medal table despite un-updated athlete logs; merging both sources leaves exactly 65 active sovereign zero-medal nations in 2024 (excluding non-sovereign \texttt{AIN} and \texttt{EOR}).
+\end{itemize}
+
+Furthermore, in the athlete dataset (\texttt{252,565} rows), we remove the unofficial 1906 Games (\texttt{1,733} rows), split five comma-concatenated 2024 multi-sport entries by \texttt{Event} keywords, harmonize historical discipline renamings (e.g., \texttt{Artistic Swimming} with \texttt{Synchronized Swimming}, \texttt{Cycling Road/Track/BMX} into \texttt{Cycling}) into a unified \texttt{Canonical\_Sport} key aligned with the official programme table, and deduplicate team medals by \texttt{(Year, NOC, Canonical\_Sport, Event, Medal)}. Figure~\ref{fig:roadmap} summarizes the end-to-end modeling architecture linking data engineering to all three problems.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../../figures/fig_roadmap.pdf}
+  \caption{Overall modeling roadmap from official IOC data to NOC strategy.}
+  \label{fig:roadmap}
+\end{figure}

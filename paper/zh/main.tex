@@ -1,0 +1,155 @@
+% !TEX program = xelatex
+\documentclass[fontset=windows, 12pt, a4paper]{ctexart}
+
+% ---------- 页面：A4，四边 0.92in ----------
+\usepackage[a4paper, top=0.92in, bottom=0.92in, left=0.92in, right=0.92in]{geometry}
+
+% ---------- 数学与宏包 ----------
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\graphicspath{{sections/}}
+
+% ---------- 字体 ----------
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{}
+
+% ---------- 正文 ----------
+\linespread{1.12}
+\setlength{\parindent}{1.5em}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+
+% ---------- 标题编号（MCM 风格：1. / 1.1 / 1.1.1） ----------
+\ctexset{
+  section/number       = \arabic{section},
+  subsection/number    = \arabic{section}.\arabic{subsection},
+  subsubsection/number = \arabic{section}.\arabic{subsection}.\arabic{subsubsection},
+}
+
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\arabic{section}.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\arabic{section}.\arabic{subsection}}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}{0.5em}{}
+\titlespacing{\section}       {0pt}{1em}{0.5em}
+\titlespacing{\subsection}    {0pt}{0.75em}{0.4em}
+
+% ---------- 目录 ----------
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+
+% ---------- 代码 ----------
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{black!3},
+  frame=topbottom,
+  framerule=0.55pt,
+  framesep=4pt,
+  rulecolor=\color{black!30},
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+}
+
+% ---------- 页眉页脚 ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\ttfamily Team \# 2500001}
+\fancyhead[R]{\small\ttfamily 第 \thepage\ 页 / 共 \pageref{LastMainPage} 页}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ==================== Summary Sheet ====================
+\thispagestyle{empty}
+\vspace*{-0.45in}
+\begin{center}
+\begin{tabular}{ccc}
+  \textbf{选题} & \textbf{2025 MCM/ICM 摘要页（中文译本）} & \textbf{参赛控制号} \\[0.5em]
+  \textbf{\LARGE C} & \textbf{\normalsize 超越领奖台：奥运奖牌榜集成预测、名帅因果效应与战略资源配置} & \textbf{\LARGE 2500001}
+\end{tabular}
+\end{center}
+\vspace{0.4em}
+\hrule height 0.8pt
+\vspace{0.8em}
+\begin{center}\textbf{\large 摘要}\end{center}
+\vspace{0.4em}
+
+基于历史档案预测夏季奥运会奖牌榜，需要有效剥离长期竞技实力、东道主结构跃升、赛程设项波动与教练人力资本干预等多重因素。本文严格仅使用国际奥委会官方提供的五份历史数据集（1896--2024），在修复 49 个国名尾部不可见空格、拆分 2024 兼项字符、统一历史代码及按小项对团体奖牌去重后（精确还原 2024 年 328 枚官方金牌与 1 枚个人中立运动员金牌之和等于 329 项官方赛事），构建了“国家--大项--届次”统一三维面板。
+
+针对问题一，本文构建了三轨协同建模体系。首先，面向国家金牌与总奖牌预测，提出融合负二项广义线性模型、岭回归与梯度提升树的无泄露凸集成模型（通过 2012--2024 滚动回测的 SLSQP 优化赋权），在样本外分别取得金牌 RMSE=1.498（$R^2=0.909$）与总牌 RMSE=2.816（$R^2=0.956$）的优异精度；异方差共形校准自助法 95\% 预测区间在 2024 巴黎届次达到 93.1\% 与 94.6\% 实证覆盖率。在 2028 基准总设项数 $N_{2028}=329$ 守恒约束下，预测东道主美国将以 51.09 金（$[36.34, 70.68]$）、123.14 总牌（$[99.47, 160.30]$）领跑洛杉矶奥运会，中国（34.64 金 / 88.16 总牌）与英国（19.39 金 / 59.06 总牌）分列二、三位，而法国则将出现 -18.30 枚总奖牌的赛后回调（$P_{\text{dec}}=96.8\%$）。其次，针对截至 2024 年仍未获奖的 65 个活跃主权代表团，采用先验校准 L2 逻辑回归（OOF AUC=0.766）与泊松--二项分布精确动态规划（经 10 万次蒙特卡洛核验），预测 2028 年预期破零国家数为 $\mathbb{E}[K_{2028}]=1.97$（众数为 2，95\% 置信区间 $[0, 5]$），其中黎巴嫩（10.51\%，反赔率 8.5:1）与安哥拉（9.38\%，9.7:1）概率最高。第三，双向固定效应回归验证了设项规模弹性（$\hat{\beta}_1=0.124, p<10^{-4}$）、一般东道主红利（$\hat{\beta}_2=0.136, p<10^{-6}$）以及东道主新增项目的额外增量（$\hat{\beta}_3=+0.245, p=0.071$）。
+
+针对问题二，在无显式教练字段条件下，我们通过剥离国家同期他项实力的 Welch 残差检验识别出 196 个非东道主结构断点（$Z>2.0$）。合成控制法（SCM）在 Béla Károlyi（罗马尼亚体操 +6.81、美国体操 +4.61，安慰剂 $p=0.053$）与郎平（美国女排 +0.88、中国女排 +0.10）四个基准历史案例中均检出正向处理效应；全样本多期双重差分（DID）测得名帅效应平均每届贡献 +1.93 枚总奖牌（$p=1.14\times 10^{-69}$，随机置换 $p=0.000$）与 +0.68 枚金牌。基于名帅投资机会评分（CIOS），建议美国重点引入赛艇（+1.42）与柔道（+1.58）名帅，巴西重点投入田径（+1.79）与水上项目（+1.50），印度重点投资田径（+1.84）与射击（+1.30）。
+
+针对问题三，从 HHI--脆弱度四象限、东道主遗产保留率（均值 34.93\%、中位数 71.83\%）及女性夺牌效率红利（全球女性参赛占比由 1988 年 29.43\% 升至 2024 年 49.12\%）三个维度提炼了面向各国奥委会的资源配置启示。
+
+\vspace{0.5em}
+\noindent\textbf{关键词：} 奥运奖牌预测；共形自助区间；泊松--二项分布；合成控制法；双重差分；战略资源配置
+\newpage
+
+% ==================== 目录 ====================
+\thispagestyle{empty}
+\begin{center}
+  {\Large\bfseries 目\quad 录}
+\end{center}
+\vspace{1.0em}
+\makeatletter
+\@starttoc{toc}
+\makeatother
+\newpage
+
+% ==================== 正文 ====================
+\pagestyle{fancy}
+\input{sections/1_introduction}
+\input{sections/2_assumptions}
+\input{sections/3_model_design}
+\input{sections/4_solution}
+\input{sections/5_sensitivity}
+\input{sections/6_strengths_weaknesses}
+\input{sections/7_conclusions}
+
+% 参考文献
+\clearpage
+\addcontentsline{toc}{section}{参考文献}
+\input{references}
+
+% 附录
+\clearpage
+\section*{附录 A \quad 核心算法代码节选}
+\addcontentsline{toc}{section}{附录 A：核心算法代码节选}
+\input{sections/A_code}
+\label{LastMainPage}
+
+% AI 使用声明（不计入主论文页数）
+\clearpage
+\thispagestyle{empty}
+\section*{生成式人工智能使用声明}
+遵循 COMAP 竞赛人工智能使用规范，本附录说明团队在建模与论文撰写过程中对 AI 工具的使用边界。全部数学公式推导、统计检验与模型训练均严格基于官方提供的五份数据集独立编程完成，所有数值结论均直接取自可复现 Python 脚本输出。
+
+\begin{itemize}
+  \item \textbf{使用工具}：大语言模型（LLM）编程与排版辅助工具。
+  \item \textbf{使用范围}：协助编写数据清洗（空白字符标准化、多项目字符串拆分、团体奖牌去重）辅助代码、LaTeX 排版与英文学术语言润色。
+  \item \textbf{人工核验}：全部回归模型设定、共形校准边界、泊松--二项动态规划递推、合成控制优化过程及正文图表数值均经人工逐项核对脚本日志与官方汇总指标（包括 2024 年 329 项赛事金牌守恒核验）。
+\end{itemize}
+
+\end{document}
